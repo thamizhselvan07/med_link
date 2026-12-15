@@ -21,19 +21,33 @@ export default function VisitBoard(){
     const [message,notice]=useState('')
     const [busy,setBusy]=useState(false)
     const [revision,refresh]=useState(0)
+    const [queueFailed,setQueueFailed]=useState(false)
+    const [rosterFailed,setRosterFailed]=useState(false)
+    const needsRoster=!nurse && user.role!=='doctor'
     useEffect(()=>{
         const controller=new AbortController()
-        const load=async()=>{
-            try{
-                const options={signal:controller.signal}
-                const [p,d]=await Promise.all([axios.get('/patients/queue',options),axios.get('/booking/doctors',options)])
-                setPatients(p.data);setDoctors(d.data)
-            }catch(e){if(!axios.isCancel(e))fail('Queue refresh failed. Retry before making changes.')}
+        const {signal}=controller
+        const poll=(url,options,update,setFailed)=>{
+            let timer
+            async function load(){
+                try{
+                    const {data}=await axios.get(url,{...options,signal,timeout:45000})
+                    if(!Array.isArray(data))throw new Error('Unexpected response')
+                    if(!signal.aborted){update(data);setFailed(false)}
+                }catch{
+                    if(!signal.aborted)setFailed(true)
+                }finally{
+                    if(!signal.aborted)timer=setTimeout(load,15000)
+                }
+            }
+            load()
+            signal.addEventListener('abort',()=>clearTimeout(timer),{once:true})
         }
-        load()
-        const timer=setInterval(load,15000)
-        return ()=>{controller.abort();clearInterval(timer)}
-    },[revision])
+        poll('/patients/queue',{},setPatients,setQueueFailed)
+        // The booking service is mounted outside /api. Vitals never need the roster.
+        if(needsRoster)poll('/booking/doctors',{baseURL:new URL(axios.defaults.baseURL,window.location.origin).origin},setDoctors,setRosterFailed)
+        return ()=>controller.abort()
+    },[revision,needsRoster])
     const visible=patients?.filter(p=>(!nurse||p.status!=='with_doctor')&&(!state||state===p.status)&&
         (p.name+' '+p.id+' '+p.department+' '+(p.doctor_assigned||'')).toLowerCase().includes(search.toLowerCase()))
     async function act(url,data,message,method='post'){
@@ -55,20 +69,22 @@ export default function VisitBoard(){
         {message&&<div className="details" role="status">{message}</div>}
         {error&&<div className="warning" role="alert">{error}</div>}
         <section className="portal-card">
-            {!patients&&!error&&<p>Loading queue…</p>}
+            {queueFailed&&<p role="alert" className="warning">Queue refresh failed. Refresh before editing visits.</p>}
+            {needsRoster&&rosterFailed&&<p role="alert" className="warning">Doctor list unavailable. Refresh to enable assignment.</p>}
+            {!patients&&!queueFailed&&<p>Loading queue…</p>}
             {visible?.length===0&&<p>No active visits match your filters.</p>}
             {visible?.map(p=><article key={p.id} className="item">
                 <div className="spread"><div><small>{p.id} · {dateTime(p.created_at)}</small><h2>{p.name}</h2><p>{states[p.status]} · {p.doctor_assigned||'Unassigned'}</p></div>
                 <div className="lineup"><span className={'chip '+p.risk_level.toLowerCase()}>{p.risk_level} · {p.priority_score??'Unscored'}</span>
-                <button disabled={busy} className="secondary" aria-expanded={selected===p.id} onClick={()=>{select(selected===p.id?null:p.id);notice('')}}>{selected===p.id?'Close':nurse?'Record vitals':'Review visit'}</button></div></div>
-                {selected===p.id&&<div className="details mt-4">
+                <button disabled={busy||queueFailed} className="secondary" aria-expanded={selected===p.id} onClick={()=>{select(selected===p.id?null:p.id);notice('')}}>{selected===p.id?'Close':nurse?'Record vitals':'Review visit'}</button></div></div>
+                {!queueFailed&&selected===p.id&&<div className="details mt-4">
                     <h3>{p.age} years · {p.gender}</h3><p>{p.symptoms}</p>
                     <div className="two my-4">{fields.map(([key,label])=><span key={key}>{label} · <b>{p[key]??'—'}</b></span>)}</div>
                     {nurse?<form onSubmit={e=>{e.preventDefault();act('/patients/'+p.id+'/vitals',Object.fromEntries(new FormData(e.currentTarget)),'Measurements recorded for '+p.name)}}>
                         <div className="two">{fields.map(([name,label])=><label key={name}>{label}<input className="control" type="number" required name={name} min="0.1" step={name==='temperature'?'0.1':'any'}/></label>)}</div>
                         <button className="primary mt-4" disabled={busy}>Save measurements</button>
                     </form>:<>
-                        {!p.doctor_id&&<form className="lineup" onSubmit={e=>{e.preventDefault();act('/triage/assign',{patient_id:p.id,doctor_id:user.doctor_id||new FormData(e.currentTarget).get('doctor')},'Doctor assigned to '+p.name)}}>
+                        {!p.doctor_id&&(!needsRoster||!rosterFailed)&&<form className="lineup" onSubmit={e=>{e.preventDefault();act('/triage/assign',{patient_id:p.id,doctor_id:user.doctor_id||new FormData(e.currentTarget).get('doctor')},'Doctor assigned to '+p.name)}}>
                             {user.role!=='doctor'&&<label>Assign to<select required name="doctor" className="control"><option value="">Choose a doctor</option>{doctors.map(d=><option disabled={!d.available} key={d.id} value={d.id}>{d.name} · {d.department} ({d.current_patients}/{d.max_patients})</option>)}</select></label>}
                             <button disabled={busy} className="primary">{user.role==='doctor'?'Take visit':'Assign doctor'}</button>
                         </form>}
