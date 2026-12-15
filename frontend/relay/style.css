@@ -104,3 +104,10 @@ h2:lang(ta){font-size:20px}
  footer{font-size:12px}
 }
 @media(max-width:365px){.frame{padding:0 9px}.card{padding:12px}.samples button{padding:4px}.choices{gap:6px}.choices button{font-size:12px}.device{gap:5px}}
+.card{scroll-margin-top:12px}
+.card h2:focus{outline:0}
+.card .talk{margin-top:16px}
+.card nav button{flex-direction:column;gap:4px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.card nav{align-items:stretch}
+.card nav button:lang(ta){font-size:12px}
+@media(max-width:420px){.card nav svg{display:none}.card nav button{font-size:12px;min-height:48px}}

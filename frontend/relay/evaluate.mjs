@@ -33,3 +33,4 @@ for(const [text,expected] of examples){
   }
 }
 console.log({total:examples.length,correct,missed,incorrectSuggestions:examples.length-correct-missed})
+if(correct!==examples.length)process.exitCode=1

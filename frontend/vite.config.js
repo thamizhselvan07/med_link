@@ -17,6 +17,7 @@ export default defineConfig(({mode}) => {
             workbox: {
                 navigateFallback: 'relay/index.html',
                 navigateFallbackAllowlist: [/^\/relay(?:\/|$|\?)/],
+                globIgnores: ['assets/AdminDashboard-*.js'],
                 globPatterns: ['relay/index.html','relay-*.png','assets/**/*.{js,css,woff2}'],
                 cleanupOutdatedCaches: true
             },

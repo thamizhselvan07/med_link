@@ -26,6 +26,6 @@ axios.interceptors.response.use(r => r, error => {
 ReactDOM.createRoot(document.getElementById('root')).render(
     <>
         <App />
-        <aside className="fixed inset-x-0 bottom-0 bg-slate-950 text-white text-center py-1 text-xs pointer-events-none" style={{zIndex:9999}}>MedHub+ prototype · Fictional records only · No medical advice or emergency dispatch</aside>
+        <aside className="bg-slate-950 text-white text-center p-3 text-xs">MedHub+ prototype · Fictional records only · No medical advice or emergency dispatch</aside>
     </>
 )

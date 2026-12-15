@@ -19,7 +19,7 @@ test('report exact matches on synthetic evaluation phrases',()=>{
     correct+=hits
   }
   console.log(trainingSize,'examples;',correct,'/ 18 exact matches')
-  assert.ok(correct>=12)
+  assert.equal(correct,18)
 })
 test('abstain and split',()=>{
   for(const s of ['','thank you','what time is lunch','no wheelchair','சக்கர நாற்காலி வேண்டாம்','wheelchair venam','I need help'])assert.deepEqual(suggest(s),[])

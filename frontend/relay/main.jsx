@@ -4,6 +4,7 @@ import {Activity,ArrowRight,Languages,Accessibility,PenLine,MapPin,ClipboardList
 import QRCode from 'qrcode'
 import {needs,suggest,trainingSize} from './model.mjs'
 import {encode} from './pass.mjs'
+import Board from './Board'
 import Scanner from './Scanner'
 import './style.css'
 
@@ -25,6 +26,7 @@ function Requests({ids,ta}){
 function Relay(){
   const [ta,lang]=useState(params.get('lang')==='ta')
   const [screen,setScreen]=useState(compact?'scan':'make')
+  const card=useRef(null)
   const [text,edit]=useState('')
   const [chosen,select]=useState([])
   const [result,setResult]=useState(null)
@@ -35,7 +37,14 @@ function Relay(){
   const [checked,check]=useState([])
   const t=(a,b)=>ta?b:a
   const staff=['scan','review','done'].includes(screen)
-  function go(to){setScreen(to); window.scrollTo(0,0)}
+  function go(to){
+    setScreen(to)
+    requestAnimationFrame(()=>{
+      const heading=card.current?.querySelector('h2')
+      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+      card.current?.scrollIntoView({block:'start'})
+    })
+  }
   function reset(to){edit('');select([]);setResult(null);check([]);read(null);go(to)}
   useEffect(()=>{
     const connection=()=>network(navigator.onLine)
@@ -71,11 +80,17 @@ function Relay(){
         <div className="desktop-note"><ShieldCheck/><p>{t('Only confirmed choices and language enter the code. Anyone with the code can read it.','தேர்வுகளும் மொழியும் மட்டும் குறியீட்டில் இருக்கும். குறியீடு உள்ளவர்கள் படிக்கலாம்.')}</p></div>
         <a href="/login" className="portal-link">{t('Hospital portal','மருத்துவமனை தளம்')} <ChevronRight/></a>
       </div>
-      <section className="card" aria-label="Relay">
+      <section ref={card} className="card" aria-label="Relay">
         <nav>
-          <button aria-pressed={!staff} onClick={()=>{if(staff)reset('make')}}><Ticket/>{t('Patient','நோயாளி')}</button>
+          <button aria-pressed={!staff&&screen!=='board'} onClick={()=>{if(staff)reset('make');else if(screen==='board')go('make')}}><Ticket/>{t('Patient','நோயாளி')}</button>
           <button aria-pressed={staff} onClick={()=>{if(!staff)reset('scan')}}><ScanLine/>{t('Staff scanner','பணியாளர்')}</button>
+          <button aria-pressed={screen==='board'} onClick={()=>{if(staff)reset('board');else go('board')}}>{t('Talk board','உரையாடல்')}</button>
         </nav>
+        {screen==='board'&&<>
+          <h2>{t('Quick communication','விரைவு உரையாடல்')}</h2>
+          <p>{t('Tap a message and show the screen.','ஒரு செய்தியைத் தொட்டு திரையைக் காட்டுங்கள்.')}</p>
+          <Board ta={ta}/>
+        </>}
         {screen==='make'&&<>
           <h2>{t('What would help today?','என்ன உதவி வேண்டும்?')}</h2>
           <p>{t('Choose below or type in English, Tamil or Tanglish. Leave out names and medical details.','கீழே தேர்வு செய்யவும் அல்லது தமிழ், ஆங்கிலம், தங்கிலீஷில் எழுதவும். பெயர், மருத்துவ விவரங்கள் வேண்டாம்.')}</p>

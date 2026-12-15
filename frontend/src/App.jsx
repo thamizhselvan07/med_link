@@ -13,7 +13,7 @@ import PatientReview from './pages/patient/ReviewSummary';
 import PatientResult from './pages/patient/ResultScreen';
 import PatientWaiting from './pages/patient/WaitingScreen';
 import Login from './pages/Login';
-import AdminDashboard from './pages/AdminDashboard';
+const AdminDashboard = React.lazy(() => import('./pages/AdminDashboard'));
 import DoctorDashboard from './pages/DoctorDashboard';
 import DoctorAppointments from './pages/DoctorAppointments';
 import DoctorSchedule from './pages/DoctorSchedule';
@@ -106,7 +106,7 @@ const App = () => {
                                     path="/admin"
                                     element={
                                         <PrivateRoute roles={['admin']}>
-                                            <AdminDashboard />
+                                            <React.Suspense fallback={<div role="status">Loading dashboard…</div>}><AdminDashboard /></React.Suspense>
                                         </PrivateRoute>
                                     }
                                 />

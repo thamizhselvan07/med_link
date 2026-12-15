@@ -4,6 +4,12 @@
 
 Relay helps someone ask for support at a hospital desk in English, Tamil or Tanglish. Try **Tanglish**, choose the two suggested requests, then create a bilingual pass. Staff can read it on the same phone or scan it offline on another device. No account required. Use fictional examples only.
 
+### Communicate without typing
+
+Open the [homepage](https://med-link-ten.vercel.app/) and choose a message under **Quick communication**. Show the large bilingual text or play a phrase with an installed local voice. For offline use open [Relay](https://med-link-ten.vercel.app/relay/), wait for **Ready offline**, then select **Talk board**. Camera and audio are optional.
+
+**Release scope** — This is a public prototype for fictional scenarios. The portal uses shared demo identities. Keep personal details and patient records out of it. See the [evaluation and deployment limits](RELAY.md#evaluation-and-release-limits).
+
 ## Existing MED+ queue simulator
 
 [Open MED+](https://med-link-ten.vercel.app/) · [Choose a role](https://med-link-ten.vercel.app/login) · [Try intake](https://med-link-ten.vercel.app/patient/start) · [API readiness](https://med-link-api-production.up.railway.app/health)
@@ -21,7 +27,7 @@ Follow one fictional hospital visit from check-in to a nurse recording measureme
 
 ### Demo access
 
-Choose a role on the home page and open the portal. The browser fills the public demo identity. For doctor access, select the matching doctor from the dropdown. Anyone can switch demo roles. Never use real patient data.
+Open **Portal** on the home page, choose a role and open the portal. The browser fills the public demo identity. For doctor access, select the matching doctor from the dropdown. Anyone can switch demo roles. Never use real patient data.
 
 | Role | Main tasks |
 | --- | --- |
