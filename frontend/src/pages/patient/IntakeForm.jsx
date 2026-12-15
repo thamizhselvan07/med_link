@@ -116,16 +116,6 @@ const IntakeForm = () => {
                                                     const key = symptom.toLowerCase().replace(/[^a-z0-9]+/g, '_');
                                                     const isSelected = patientData.selected_symptoms?.includes(symptom);
 
-                                                    // Keep legacy booleans in sync for the core 7 symptoms used in risk model
-                                                    const legacyUpdates = {};
-                                                    if (symptom.toLowerCase().includes('chest pain')) legacyUpdates.symptom_chest_pain = isSelected;
-                                                    if (symptom.toLowerCase() === 'fever') legacyUpdates.symptom_fever = isSelected;
-                                                    if (symptom.toLowerCase().includes('shortness of breath') || symptom.toLowerCase().includes('difficulty breathing')) legacyUpdates.symptom_breathing_difficulty = isSelected;
-                                                    if (symptom.toLowerCase() === 'cough') legacyUpdates.symptom_cough = isSelected;
-                                                    if (symptom.toLowerCase() === 'headache') legacyUpdates.symptom_headache = isSelected;
-                                                    if (symptom.toLowerCase() === 'dizziness') legacyUpdates.symptom_dizziness = isSelected;
-                                                    if (symptom.toLowerCase() === 'vomiting') legacyUpdates.symptom_vomiting = isSelected;
-
                                                     return (
                                                         <CustomCheckbox
                                                             key={key}
@@ -138,7 +128,8 @@ const IntakeForm = () => {
                                                                     : current.filter(s => s !== symptom);
                                                                 updatePatientData({
                                                                     selected_symptoms: next,
-                                                                    ...legacyUpdates,
+                                                                    symptom_chest_pain: next.includes('Chest pain'),
+                                                                    symptom_breathing_difficulty: next.includes('Shortness of breath'),
                                                                 });
                                                             }}
                                                         />

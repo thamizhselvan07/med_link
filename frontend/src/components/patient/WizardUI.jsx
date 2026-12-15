@@ -14,7 +14,7 @@ export const ProgressBar = ({ currentStep, totalSteps }) => {
 };
 
 export const CustomCheckbox = ({ label, checked, onChange, icon: Icon }) => (
-    <label className={`flex items-center gap-4 p-5 rounded-2xl border-2 transition-all cursor-pointer group ${checked ? 'bg-blue-50 border-blue-500 shadow-md' : 'bg-white border-slate-100 hover:border-slate-200'
+    <label className={`flex items-center focus-within:ring-2 gap-4 p-5 rounded-2xl border-2 transition-all cursor-pointer group ${checked ? 'bg-blue-50 border-blue-500 shadow-md' : 'bg-white border-slate-100 hover:border-slate-200'
         }`}>
         <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${checked ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200'
             }`}>
@@ -23,7 +23,7 @@ export const CustomCheckbox = ({ label, checked, onChange, icon: Icon }) => (
         <span className={`text-lg font-bold ${checked ? 'text-blue-700' : 'text-slate-600'}`}><Trans>{label}</Trans></span>
         <input
             type="checkbox"
-            className="hidden"
+            className="sr-only"
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
         />
