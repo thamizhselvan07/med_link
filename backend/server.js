@@ -4,7 +4,7 @@ const {openStore}=require('./config/db')
 const {seed,now}=require('./demo')
 const {check}=require('./ai/riskModel')
 const {route,profile}=require('./routes/demo')
-const version='2.0.0'
+const version='2.1.0'
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex')
 function createServer(store){
   const origins=new Set(['https://med-link-ten.vercel.app','http://localhost:5173','http://127.0.0.1:5173',process.env.FRONTEND_ORIGIN].filter(Boolean))
@@ -12,6 +12,7 @@ function createServer(store){
   const server=http.createServer(async(req,res)=>{
     const reply=(status,data)=>{res.writeHead(status);res.end(JSON.stringify(data))}
     res.setHeader('Content-Type','application/json')
+    res.setHeader('X-Content-Type-Options','nosniff')
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Vary','Origin')
     try{
@@ -48,6 +49,7 @@ function createServer(store){
         limits.set(id,{minute,count})
         check(count<=60,'Try again later',429)
       }
+      // Do not allocate workspaces for anonymous reads.
       for(let attempt=0;attempt<8;attempt++){
         const row=await store.read(id)
         const fresh=!row||+row.expires<=Date.now()
@@ -69,7 +71,7 @@ function createServer(store){
           db.audit.unshift({time:now(),actor:result.username||user?.username||'kiosk',path})
           db.audit=db.audit.slice(0,150)
         }
-        if((!fresh&&method==='GET')||await store.save(id,row?.rev||0,db))return reply(200,result)
+        if(method==='GET'||path==='/api/translate'||await store.save(id,row?.rev||0,db))return reply(200,result)
       }
       reply(409,{message:'Concurrent update. Please retry.'})
     }catch(error){

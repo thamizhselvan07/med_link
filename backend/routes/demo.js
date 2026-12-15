@@ -1,3 +1,4 @@
+const {active,slots,reserve}=require('../scheduling')
 const {randomUUID}=require('node:crypto')
 const {check,analyzePatientRisk}=require('../ai/riskModel')
 const {patient,assess,queue,doctors,day,now,field}=require('../demo')
@@ -31,6 +32,8 @@ function route(db,method,path,b,q,user) {
   }
   if(post&&path==='/api/translate')return {translated_text:field(b.text,2000),translated:false}
   check(user,'Sign in required',401)
+  if(get&&path==='/api/auth/me')return user
+  if(get&&path==='/api/admin/activity'){allow();return {events:db.audit}}
   if(get&&path==='/api/auth/users'){allow();return accounts.map(profile)}
   if(get&&path==='/api/patients/stats'){
     allow()
@@ -87,6 +90,10 @@ function route(db,method,path,b,q,user) {
     Object.assign(p,{doctor_id:d.id,doctor_assigned:d.name,booking_status:'Booked',status:'with_doctor',department:d.department})
     return {success:true,message:'Assigned',booking:{patient:p,doctor:d}}
   }
+  if(post&&path==='/api/notifications/read'){
+    for(const n of db.notifications)if(n.target_id===user.id)n.read=true
+    return {success:true}
+  }
   if(get&&path==='/api/notifications')return {notifications:db.notifications.filter(n=>n.target_id===user.id)}
   if(get&&path==='/api/sms/logs')return {logs:[]}
   if(post&&path==='/api/emergency/triage'){
@@ -99,15 +106,35 @@ function route(db,method,path,b,q,user) {
     db.notifications=db.notifications.slice(0,100)
   }
   const doctorId=user.doctor_id||'D1'
+  if(get&&path==='/api/appointments/availability'){
+    allow('patient')
+    const date=q.get('date')
+    return {date, doctors:doctors.map(d=>({...d,slots:slots(db.appointments,d.id,'P001',date)}))}
+  }
+  if(post&&['/api/appointments/cancel','/api/appointments/reschedule'].includes(path)){
+    allow('patient')
+    const a=db.appointments.find(row=>row.appointment_id===b.appointment_id&&row.patient_id==='P001')
+    check(a,'Appointment not found',404)
+    check(active(a)&&Date.parse(a.slot_time)>Date.now()&&a.slot_time===b.previous_slot,'Visit changed or closed. Refresh your visits.',409)
+    if(path.endsWith('/cancel')){
+      a.status='cancelled'
+    }else{
+      a.slot_time=reserve(db.appointments,a.doctor_id,a.patient_id,b.slot_time)
+      a.status='pending'
+    }
+    a.updated_at=now()
+    const message=(a.status==='cancelled'?'Visit cancelled':'New time awaiting approval')+' · '+a.slot_time
+    notify(a.doctor_id,message)
+    notify(a.patient_id,message)
+    return {success:true,appointment:a}
+  }
   if(post&&path==='/api/appointments/book'){
     allow('patient')
     const d=doctors.find(x=>x.id===b.doctor_id)
-    const time=Date.parse(b.slot_time)
-    check(d&&time>Date.now()&&time<Date.now()+90*86400000&&time%1800000===0,'Select a future half-hour slot within 90 days')
-    const slot_time=new Date(time).toISOString()
+    check(d,'Choose a doctor')
+    const pid='P001'
+    const slot_time=reserve(db.appointments,d.id,pid,b.slot_time)
     check(db.appointments.length<250,'Workspace full',409)
-    const pid=role==='patient'?user.id:'P001'
-    check(!db.appointments.some(a=>a.status!=='rejected'&&a.slot_time===slot_time&&(a.doctor_id===d.id||a.patient_id===pid)),'Slot reserved',409)
     const appointment={appointment_id:randomUUID(),doctor_id:d.id,patient_id:pid,slot_time,status:'pending',branch:'Main Branch',created_at:now()}
     db.appointments.push(appointment)
     notify(d.id,'New request for '+slot_time)
@@ -128,6 +155,7 @@ function route(db,method,path,b,q,user) {
     const a=rows.find(a=>a.appointment_id===b.appointment_id)
     const status=actions[path]
     check(a,'Request not found',404)
+    if(b.previous_slot)check(b.previous_slot===a.slot_time,'Appointment changed. Refresh requests.',409)
     check(a.status===(status==='completed'?'booked':'pending'),'Invalid transition',409)
     if(status==='booked')check(Date.parse(a.slot_time)>Date.now()&&!rows.some(x=>x.status==='booked'&&x.slot_time===a.slot_time),'Slot unavailable',409)
     a.status=status
@@ -152,7 +180,7 @@ function route(db,method,path,b,q,user) {
     next_appointment:booked.find(a=>Date.parse(a.slot_time)>Date.now())||null,
     recent_activity:list.map(a=>({type:a.status,text:a.patient_name+' · '+a.status,time:a.updated_at||a.created_at})).sort((a,b)=>b.time.localeCompare(a.time)).slice(0,6)}
   if(get&&['/api/doctor/appointments','/api/doctor/requests'].includes(path))return {success:true,pending,requests:pending,today:daily,upcoming:booked.filter(a=>day(a.slot_time)>today),completed}
-  const items=date=>list.filter(a=>a.status!=='rejected'&&day(a.slot_time)===date)
+  const items=date=>list.filter(a=>!['rejected','cancelled'].includes(a.status)&&day(a.slot_time)===date)
   if(get&&path==='/api/doctor/schedule')return {success:true,items:items(q.get('date')||today)}
   if(get&&path==='/api/doctor/schedule/week'){
     const start=Date.parse(q.get('weekStart')||today)

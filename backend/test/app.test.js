@@ -56,7 +56,7 @@ test('kiosk, position and separate workspaces',async t=>{
 test('simultaneous requests reserve once and enforce role and state transitions',async t=>{
   const {call,login}=await setup(t)
   await login('patient')
-  const slot_time=new Date((Math.ceil(Date.now()/1800000)+100)*1800000).toISOString()
+  const slot_time=new Date(Date.parse(require('../demo').day(Date.now()+3*86400000)+'T11:00:00+05:30')).toISOString()
   const book=()=>call('/api/appointments/book',{doctor_id:'D1',slot_time})
   const results=await Promise.all([book(),book()])
   assert.deepEqual(results.map(r=>r.status).sort(),[200,409])
@@ -74,7 +74,7 @@ test('failed writes and readiness never report success',async t=>{
   await login('patient')
   db.save=db.ping=()=>{throw Error()}
   assert.equal((await call('/health')).status,503)
-  const slot_time=new Date((Math.ceil(Date.now()/1800000)+100)*1800000).toISOString()
+  const slot_time=new Date(Date.parse(require('../demo').day(Date.now()+3*86400000)+'T11:00:00+05:30')).toISOString()
   assert.equal((await call('/api/appointments/book',{slot_time,doctor_id:'D1'})).status,503)
   assert.equal((await call('/api/appointments')).appointments.length,1)
 })
@@ -105,4 +105,34 @@ test('nurse measurements, assignment, doctor stats and invalidation',async t=>{
   assert.equal((await call('/api/doctor/dashboard')).stats.critical_patients,2)
   await call('/api/auth/logout',{})
   assert.equal((await call('/api/doctor/dashboard')).status,401)
+})
+test('rescheduling is atomic, cancellation releases time, and ownership is checked',async t=>{
+  const {call,login}=await setup(t)
+  await login('patient')
+  const date=require('../demo').day(Date.now()+5*86400000)
+  const available=async()=>(await call('/api/appointments/availability?date='+date)).doctors[0].slots
+  const [first,second]=await available()
+  assert.equal((await available()).length,16)
+  const create=await call('/api/appointments/book',{doctor_id:'D1',slot_time:first})
+  const appointment_id=create.appointment.appointment_id
+  assert.equal((await available()).includes(first),false)
+  const change={appointment_id,previous_slot:first,slot_time:second}
+  assert.equal((await call('/api/appointments/reschedule',change)).appointment.status,'pending')
+  assert.equal((await available()).includes(first),true)
+  assert.equal((await available()).includes(second),false)
+  assert.equal((await call('/api/appointments/cancel',change)).status,409)
+  assert.equal((await call('/api/appointments/cancel',{appointment_id:'APT0'})).status,404)
+  assert.equal((await call('/api/appointments/cancel',{appointment_id,previous_slot:second})).appointment.status,'cancelled')
+  assert.equal((await available()).length,16)
+  await login('doctor')
+  assert.equal((await call('/api/doctor/requests/accept',{appointment_id})).status,409)
+})
+test('audit is admin only, notifications are scoped, invalid dates rejected',async t=>{
+  const {call,login}=await setup(t)
+  await login('patient')
+  assert.equal((await call('/api/auth/me')).id,'P001')
+  assert.equal((await call('/api/admin/activity')).status,403)
+  assert.equal((await call('/api/appointments/availability?date=invalid')).status,400)
+  await login('admin')
+  assert.ok((await call('/api/admin/activity')).events.some(e=>e.actor==='patient'))
 })

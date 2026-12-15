@@ -36,7 +36,7 @@ function seed(){
       spo2:[98,96,85,92,99,98][i],temperature:[37,37,38,39,37,37][i]},'P00'+(i+1)))
   const appointments=['pending','booked','completed'].map((status,i)=>({
     appointment_id:'APT'+i,patient_id:['P002','P001','P003'][i],doctor_id:'D1',branch:'Main Branch',status,
-    slot_time:new Date((Math.ceil(Date.now()/1800000)+[48,50,-48][i])*1800000).toISOString(),created_at:now()
+    slot_time:new Date(Date.parse(day(now())+'T10:00:00+05:30')+[24,25,-24][i]*3600000).toISOString(),created_at:now()
   }))
   return {patients,appointments,notifications:[],audit:[],reports:[{id:1,patient_id:'P001',doctor_id:'D1',type:'Demo intake',date:day(now()),status:'Available'}]}
 }
