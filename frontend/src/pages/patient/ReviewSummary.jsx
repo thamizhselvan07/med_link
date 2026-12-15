@@ -20,7 +20,8 @@ const ReviewSummary = () => {
         setIsSubmitting(true);
         try {
             // STEP 1: Translate inputs to English for AI (Step 8)
-            let processedData = { ...patientData };
+            let processedData = Object.fromEntries(Object.entries(patientData).filter(([key]) =>
+                ['name','age','gender','symptoms','transcribed_text','selected_symptoms','heart_rate','temperature','spo2','blood_pressure_systolic','blood_pressure_diastolic'].includes(key)||key.startsWith('symptom_')));
             if (language !== 'en') {
                 processedData.symptoms = await translateText(patientData.symptoms, 'en', language);
                 processedData.transcribed_text = await translateText(patientData.transcribed_text || patientData.symptoms, 'en', language);
@@ -56,7 +57,7 @@ const ReviewSummary = () => {
             navigate('/patient/result');
         } catch (error) {
             console.error("Submission error", error);
-            alert("Failed to connect to AI engine. Please try again.");
+            alert(error.response?.data?.message || "Service unavailable. Retry shortly.");
         } finally {
             setIsSubmitting(false);
         }

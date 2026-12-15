@@ -12,15 +12,16 @@ const WaitingScreen = () => {
     const { patientData, analysisResult } = usePatient();
     const { t } = useLanguage();
     const navigate = useNavigate();
+    const [myPosition,setPosition]=useState(null);
     const [queue, setQueue] = useState([]);
 
     useEffect(() => {
         const fetchQueue = async () => {
             try {
-                const res = await axios.get('/patients/queue');
-                setQueue(res.data);
+                const res = await axios.get('/patients/position',{params:{id:analysisResult?.patient_id}});
+                setQueue(res.data.tokens); setPosition(res.data.position);
             } catch (error) {
-                console.error("Queue fetch error", error);
+                setQueue([]); setPosition(null);
             }
         };
 
@@ -29,25 +30,9 @@ const WaitingScreen = () => {
         return () => clearInterval(interval);
     }, []);
 
-    // Derive numeric patient id from backend token (VT-XXXX) if available
-    const backendId = analysisResult?.db_id
-        || (analysisResult?.patient_id && parseInt(String(analysisResult.patient_id).split('-')[1]))
-        || (patientData.patient_id && String(patientData.patient_id).startsWith('VT-')
-            ? parseInt(String(patientData.patient_id).split('-')[1])
-            : null);
-
-    const myIndex = backendId
-        ? queue.findIndex(p => p.id === backendId)
-        : queue.findIndex(p => p.name === patientData.name);
-
-    const myPosition = myIndex >= 0 ? myIndex + 1 : null;
     const patientsAhead = myPosition ? Math.max(myPosition - 1, 0) : null;
 
-    const currentTurningId = queue[0]?.id || null;
-    const currentTurningToken = currentTurningId
-        ? `VT-${currentTurningId.toString().padStart(4, '0')}`
-        : '--';
-
+    const currentTurningToken = queue[0]?.id || '--';
     const displayTokenNumber = (analysisResult?.patient_id || patientData.patient_id || 'VT-0001')
         .replace(/^VT-/, '');
 
@@ -88,8 +73,8 @@ const WaitingScreen = () => {
                                     </p>
                                 </div>
                                 <div className="bg-blue-600 p-8 rounded-[35px] text-center shadow-2xl shadow-blue-500/20">
-                                    <p className="text-xs font-black text-blue-900 uppercase tracking-widest mb-2">{t('est_wait')}</p>
-                                    <p className="text-4xl font-black">~15 {t('mins')}</p>
+                                    <p className="text-xs font-black text-blue-900 uppercase tracking-widest mb-2">Queue position</p>
+                                    <p className="text-4xl font-black">{myPosition ?? '—'}</p>
                                 </div>
                             </div>
                         </div>

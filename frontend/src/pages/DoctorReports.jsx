@@ -87,10 +87,10 @@ const DoctorReports = () => {
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="flex gap-2">
-                                                    <button className="p-2 hover:bg-blue-50 rounded-lg text-blue-600 transition-all" title="View">
+                                                    <button className="p-2 hover:bg-blue-50 rounded-lg text-blue-600 transition-all" title="View" onClick={()=>alert([report.patient_name,report.type,report.date,report.status].join(' · '))}>
                                                         <Eye size={18} />
                                                     </button>
-                                                    <button className="p-2 hover:bg-emerald-50 rounded-lg text-emerald-600 transition-all" title="Download">
+                                                    <button className="p-2 hover:bg-emerald-50 rounded-lg text-emerald-600 transition-all" title="Download" onClick={()=>{const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(report,null,2));a.download='demo-report.json';a.click()}}>
                                                         <Download size={18} />
                                                     </button>
                                                 </div>

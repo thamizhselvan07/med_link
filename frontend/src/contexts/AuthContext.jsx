@@ -23,7 +23,7 @@ export const AuthProvider = ({ children }) => {
             }
         } catch (error) {
             console.error("Auth initialization error", error);
-            localStorage.clear(); // Clear potentially corrupted state
+            localStorage.removeItem('user'); localStorage.removeItem('token'); // Clear potentially corrupted state
         } finally {
             setLoading(false);
         }
@@ -33,14 +33,10 @@ export const AuthProvider = ({ children }) => {
         try {
             const res = await axios.post('/auth/login', { username, password, role });
             if (res.data.auth) {
-                const userData = { username: res.data.username, role: res.data.role, name: res.data.name };
-
-                // DEMO FIX: Hardcode Doctor ID to D1 for demo flow
-                if (res.data.role === 'doctor') {
-                    userData.doctor_id = 'D1';
-                    localStorage.setItem('doctor_id', 'D1');
-                }
-
+                const {token,auth,...userData} = res.data;
+                localStorage.setItem('role',userData.role);
+                if(userData.doctor_id) localStorage.setItem('doctor_id',userData.doctor_id);
+                if(userData.role==='patient') localStorage.setItem('patient_id',userData.id);
                 localStorage.setItem('token', res.data.token);
                 localStorage.setItem('user', JSON.stringify(userData));
                 axios.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`;
@@ -56,6 +52,8 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = () => {
+        axios.post('/auth/logout',{}).catch(()=>{});
+        localStorage.removeItem('activity_log');
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         localStorage.removeItem('role');

@@ -4,19 +4,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-    server: {
-        proxy: {
-            '/api': {
-                target: 'https://med-link-dhdf.onrender.com/',
-                changeOrigin: true,
-                secure: false,
-            },
-            '/patients': {
-                target: 'https://med-link-dhdf.onrender.com',
-                changeOrigin: true,
-                secure: false,
-            }
-        }
+    define: {
+        'import.meta.env.VITE_API_URL': JSON.stringify(process.env.VITE_API_URL || (process.env.NODE_ENV === 'production' ? 'https://med-link-dhdf.onrender.com' : 'http://localhost:5000'))
     },
     plugins: [
         react(),

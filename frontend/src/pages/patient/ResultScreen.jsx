@@ -19,6 +19,7 @@ const ResultScreen = () => {
     if (!analysisResult) return null;
 
     const riskColors = {
+        REVIEW: 'bg-indigo-700 text-white',
         'EMERGENCY': 'bg-red-600 text-white shadow-red-200',
         'HIGH': 'bg-orange-500 text-white shadow-orange-100',
         'MEDIUM': 'bg-yellow-500 text-white shadow-yellow-100',
@@ -32,12 +33,12 @@ const ResultScreen = () => {
 
     const handleDownloadPdf = () => {
         const content = `
-Medicare AI Triage Summary
+MED+ · Demo intake
 ==========================
 
 Patient: ${patientData?.name || '-'} (${analysisResult.patient_id || '-'})
 Risk Level: ${analysisResult.risk_level}
-Priority Score: ${analysisResult.priority_score || analysisResult.emergency_score || '-'}
+Priority Score: ${analysisResult.priority_score ?? analysisResult.emergency_score ?? '-'}
 Department: ${analysisResult.department}
 Doctor Assigned: ${analysisResult.doctor_assigned || '-'}
 
@@ -51,11 +52,11 @@ Medical History:
 ${(patientData?.medical_history_list || []).join(', ') || '-'}
 `;
 
-        const blob = new Blob([content], { type: 'application/pdf' });
+        const blob = new Blob([content], { type: 'text/plain' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `triage-summary-${analysisResult.patient_id || 'patient'}.pdf`;
+        link.download = `triage-summary-${analysisResult.patient_id || 'patient'}.txt`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -77,15 +78,15 @@ ${(patientData?.medical_history_list || []).join(', ') || '-'}
                             <Activity size={60} strokeWidth={3} />
                         </div>
                         <div className="space-y-2">
-                            <h1 className="text-5xl md:text-7xl font-black tracking-tight">{t('ai_analysis_title')}</h1>
-                            <p className="text-2xl font-medium opacity-90">{t('based_on_symptoms')} <span className="underline font-black">{t(analysisResult.risk_level.toLowerCase()) || analysisResult.risk_level}</span></p>
+                            <h1 className="text-5xl md:text-7xl font-black tracking-tight">Intake received</h1>
+                            <p className="text-2xl font-medium opacity-90">{analysisResult.ai_summary} <span className="underline font-black">{t(analysisResult.risk_level.toLowerCase()) || analysisResult.risk_level}</span></p>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
                         {[
-                            { labelKey: 'priority_score', val: `${analysisResult.priority_score || analysisResult.emergency_score || 0}/100`, icon: ShieldCheck },
-                            { labelKey: 'wait_time', val: '~15 mins', icon: Clock },
+                            { labelKey: 'priority_score', val: analysisResult.priority_score == null ? 'Pending' : analysisResult.priority_score+'/100', icon: ShieldCheck },
+                            { labelKey: 'wait_time', val: '—', icon: Clock },
                             { labelKey: 'zone', val: analysisResult.department, icon: Activity },
                             { labelKey: 'token', val: `#${(analysisResult.patient_id || patientData.patient_id || 'VT-0001').replace(/^VT-/, '')}`, icon: User }
                         ].map((stat, i) => (
@@ -106,7 +107,7 @@ ${(patientData?.medical_history_list || []).join(', ') || '-'}
                             <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 group hover:bg-blue-50 transition-colors text-left flex-col md:flex-row">
                                 <CheckCircle className="text-green-500 mt-1 shrink-0" />
                                 <div>
-                                    <p className="font-black text-slate-800">{t('assigned_consultant')}: {analysisResult.doctor_assigned}</p>
+                                    <p className="font-black text-slate-800">{t('assigned_consultant')}: {analysisResult.doctor_assigned || 'Pending'}</p>
                                     <p className="text-slate-500 font-medium">{t('proceed_to')} {analysisResult.department} {t('waiting_area')}</p>
                                 </div>
                             </div>
@@ -128,7 +129,7 @@ ${(patientData?.medical_history_list || []).join(', ') || '-'}
                             onClick={handleDownloadPdf}
                             className="flex items-center justify-center gap-2 text-slate-500 font-bold hover:text-blue-600 transition-colors py-2"
                         >
-                            <Download size={18} /> {t('download_pdf')}
+                            <Download size={18} /> Download text
                         </button>
                     </div>
                 </div>

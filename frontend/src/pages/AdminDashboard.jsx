@@ -20,16 +20,12 @@ const AdminDashboard = () => {
     const [recentPatients, setRecentPatients] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // Mock data for charts
-    const patientTraffic = [
-        { name: '00:00', total: 4, red: 1 },
-        { name: '04:00', total: 7, red: 2 },
-        { name: '08:00', total: 24, red: 5 },
-        { name: '12:00', total: 35, red: 8 },
-        { name: '16:00', total: 29, red: 4 },
-        { name: '20:00', total: 18, red: 3 },
-    ];
-
+    const [failed,setFailed]=useState(false);
+    const [patients,setPatients]=useState([]);
+    const patientTraffic=Array.from({length:6},(_,i)=>{
+        const rows=patients.filter(p=>Math.floor(((new Date(p.created_at).getUTCHours()+5.5)%24)/4)===i);
+        return {name:String(i*4).padStart(2,'0')+':00',total:rows.length,red:rows.filter(p=>p.triage_category==='red').length};
+    });
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -37,17 +33,18 @@ const AdminDashboard = () => {
                     axios.get('/patients/stats'),
                     axios.get('/patients/queue')
                 ]);
-                setStats(statsRes.data);
+                setFailed(false);setPatients(queueRes.data);setStats(statsRes.data);
                 setRecentPatients(queueRes.data.slice(0, 10));
             } catch (error) {
-                console.error("Dashboard error", error);
+                setFailed(true);
             } finally {
                 setLoading(false);
             }
         };
-        fetchData();
+        fetchData(); const timer=setInterval(fetchData,15000);return ()=>clearInterval(timer);
     }, []);
 
+    if(loading||failed)return <GlobalLayout>{failed?'Dashboard unavailable. Retrying…':'Loading…'}</GlobalLayout>
     return (
         <GlobalLayout>
             <div className="space-y-10 font-sans">
@@ -67,10 +64,10 @@ const AdminDashboard = () => {
 
                 {/* Stats Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <DashboardCard title={t('total_patients_today')} value={stats.total} icon={Users} trend={12} />
-                    <DashboardCard title={t('emergency_cases')} value={stats.red} icon={ShieldAlert} color="bg-red-50 text-red-600" trend={-5} />
-                    <DashboardCard title={t('avg_triage_score')} value={Math.round(stats.avg_score || 0)} icon={Activity} color="bg-emerald-50 text-emerald-600" />
-                    <DashboardCard title={t('avg_wait_time')} value={`14 ${t('mins')}`} icon={Clock} color="bg-amber-50 text-amber-600" />
+                    <DashboardCard title={t('total_patients_today')} value={stats.total} icon={Users} />
+                    <DashboardCard title={t('emergency_cases')} value={stats.red} icon={ShieldAlert} color="bg-red-50 text-red-600" />
+                    <DashboardCard title={t('avg_triage_score')} value={stats.avg_score==null?'—':Math.round(stats.avg_score)} icon={Activity} color="bg-emerald-50 text-emerald-600" />
+                    <DashboardCard title="Needs review" value={stats.review} icon={Clock} color="bg-amber-50 text-amber-600" />
                 </div>
 
                 {/* Analytics Section */}
@@ -107,43 +104,11 @@ const AdminDashboard = () => {
                     </div>
 
                     <div className="lg:col-span-4 space-y-6">
-                        <div className="bg-blue-600 p-8 rounded-[40px] text-white shadow-2xl shadow-blue-200 relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 group-hover:scale-125 transition-transform">
-                                <HeartPulse size={120} />
-                            </div>
-                            <h4 className="text-lg font-bold mb-2">{t('hospital_capacity')}</h4>
-                            <div className="flex items-end gap-2 mb-6">
-                                <span className="text-5xl font-black">84%</span>
-                                <span className="text-blue-200 font-bold text-sm mb-1">{t('operational')}</span>
-                            </div>
-                            <div className="w-full bg-blue-500 h-3 rounded-full overflow-hidden mb-8">
-                                <div className="bg-white h-full transition-all duration-1000" style={{ width: '84%' }}></div>
-                            </div>
-                            <PrimaryButton className="w-full bg-white text-blue-600 hover:bg-blue-50 shadow-none">{t('review_resources')}</PrimaryButton>
-                        </div>
-
-                        <div className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm">
-                            <h4 className="text-lg font-black mb-6">{t('staff_on_duty')}</h4>
-                            <div className="space-y-4">
-                                {[
-                                    { name: 'Dr. Sarah Wilson', role: 'Cardiology', icon: Stethoscope },
-                                    { name: 'Dr. Mike Chen', role: 'Emergency', icon: Stethoscope },
-                                    { name: 'Nurse Jane Doe', role: 'Triage', icon: Activity }
-                                ].map((staff, i) => (
-                                    <div key={i} className="flex items-center justify-between group cursor-pointer p-2 hover:bg-slate-50 rounded-2xl transition-all">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 group-hover:bg-blue-600 group-hover:text-white transition-all">
-                                                <staff.icon size={18} />
-                                            </div>
-                                            <div>
-                                                <p className="font-bold text-slate-900 group-hover:text-blue-600 transition-colors">{staff.name}</p>
-                                                <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest">{staff.role}</p>
-                                            </div>
-                                        </div>
-                                        <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                                    </div>
-                                ))}
-                            </div>
+                        <div className="bg-blue-600 p-8 rounded-[40px] text-white">
+                            <h4 className="font-bold mb-4">Active visits</h4>
+                            <strong className="text-5xl">{patients.length}</strong>
+                            {['waiting','with_nurse','with_doctor'].map(s=><p key={s} className="mt-5 flex justify-between capitalize">{s.replaceAll('_',' ')}<b>{patients.filter(p=>p.status===s).length}</b></p>)}
+                            <a className="block mt-8 underline" href="/triage-queue">Open triage queue</a>
                         </div>
                     </div>
                 </div>

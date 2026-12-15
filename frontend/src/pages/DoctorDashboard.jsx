@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 const DoctorDashboard = () => {
     const { user } = useAuth();
+    const [failed,setFailed]=useState(false);
     const [loading, setLoading] = useState(true);
     const [stats, setStats] = useState({
         pending_requests: 0,
@@ -31,12 +32,12 @@ const DoctorDashboard = () => {
         try {
             const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/doctor/dashboard?doctor_id=${doctorId}`);
             if (res.data.success) {
-                setStats(res.data.stats);
+                setFailed(false); setStats(res.data.stats);
                 setNextAppointment(res.data.next_appointment);
                 setRecentActivity(res.data.recent_activity);
             }
         } catch (err) {
-            console.error(err);
+            setFailed(true);
         } finally {
             setLoading(false);
         }
@@ -65,7 +66,7 @@ const DoctorDashboard = () => {
                     <p className="text-slate-500 font-medium">Welcome back, {user?.name || 'Doctor'}</p>
                 </div>
 
-                {loading ? (
+                {failed ? <p role="alert">Dashboard unavailable. Retrying automatically.</p> : loading ? (
                     <div className="flex items-center justify-center py-20">
                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
                     </div>

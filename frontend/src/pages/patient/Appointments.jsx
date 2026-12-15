@@ -18,33 +18,18 @@ const Appointments = () => {
         const fetchAppointments = async () => {
             try {
                 // Using P001 as requested
-                const res = await axios.get('/api/appointments?patient_id=P001');
+                const res = await axios.get('/appointments');
                 if (res.data.success) {
                     const mapped = res.data.appointments.map(a => ({
                         doctor: a.doctor_name,
                         dept: a.doctor_dept || 'General',
                         type: 'Consultation',
                         last_visit: 'New',
-                        next_visit: new Date(a.slot_time).toLocaleDateString(),
+                        next_visit: new Date(a.slot_time).toLocaleString(),
                         status: a.status.charAt(0).toUpperCase() + a.status.slice(1)
                     }));
 
-                    // Allow mixed mock data if needed using ...prev? No, replacing for now.
-                    if (mapped.length > 0) {
-                        setAppointments(mapped);
-                    } else {
-                        // Default mocks if empty for demo
-                        setAppointments([
-                            {
-                                doctor: 'Dr. Arjun Mehta',
-                                dept: 'Cardiology',
-                                type: 'Routine Follow-up',
-                                last_visit: '2026-01-15',
-                                next_visit: '2026-02-26',
-                                status: 'Confirmed'
-                            }
-                        ]);
-                    }
+                    setAppointments(mapped);
                 }
             } catch (err) {
                 console.error(err);
@@ -67,7 +52,7 @@ const Appointments = () => {
                         <button className="bg-white px-6 py-4 rounded-2xl border border-slate-100 flex items-center gap-3 font-bold text-slate-600 hover:bg-slate-50 transition-all">
                             <Filter size={18} /> Filters
                         </button>
-                        <PrimaryButton icon={Plus}>Book New Appointment</PrimaryButton>
+                        <PrimaryButton icon={Plus} onClick={()=>location.assign('/patient/portal/doctors')}>Book New Appointment</PrimaryButton>
                     </div>
                 </div>
 
@@ -78,7 +63,7 @@ const Appointments = () => {
                         </div>
                         <div>
                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Visits</p>
-                            <p className="text-2xl font-black text-slate-900">12</p>
+                            <p className="text-2xl font-black text-slate-900">{appointments.length}</p>
                         </div>
                     </div>
                     <div className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm flex items-center gap-6 group hover:shadow-lg transition-all cursor-pointer">
@@ -87,7 +72,7 @@ const Appointments = () => {
                         </div>
                         <div>
                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Completed</p>
-                            <p className="text-2xl font-black text-slate-900">10</p>
+                            <p className="text-2xl font-black text-slate-900">{appointments.filter(a=>a.status==='Completed').length}</p>
                         </div>
                     </div>
                     <div className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm flex items-center gap-6 group hover:shadow-lg transition-all cursor-pointer">
@@ -96,7 +81,7 @@ const Appointments = () => {
                         </div>
                         <div>
                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Pending</p>
-                            <p className="text-2xl font-black text-slate-900">2</p>
+                            <p className="text-2xl font-black text-slate-900">{appointments.filter(a=>a.status==='Pending').length}</p>
                         </div>
                     </div>
                     <div className="bg-blue-600 p-8 rounded-[40px] shadow-2xl shadow-blue-100 flex items-center gap-6 group cursor-pointer text-white">
@@ -105,7 +90,7 @@ const Appointments = () => {
                         </div>
                         <div>
                             <p className="text-[10px] font-black text-blue-100 uppercase tracking-widest mb-1">Next Visit</p>
-                            <p className="text-xl font-black">26 Feb</p>
+                            <p className="text-xl font-black">{appointments.find(a=>a.status==='Booked')?.next_visit || '—'}</p>
                         </div>
                     </div>
                 </div>
@@ -169,7 +154,7 @@ const Appointments = () => {
                         <h3 className="text-2xl font-black text-slate-900 mb-2 tracking-tight">Need to see a specialist?</h3>
                         <p className="text-slate-500 font-medium">Our AI can help match you with the right doctor based on your triage history and symptoms.</p>
                     </div>
-                    <button className="bg-blue-600 text-white px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-blue-700 transition-all shadow-xl shadow-blue-200">
+                    <button onClick={()=>location.assign('/patient/portal/doctors')} className="bg-blue-600 text-white px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-blue-700 transition-all shadow-xl shadow-blue-200">
                         Match Me with a Doctor
                     </button>
                 </div>

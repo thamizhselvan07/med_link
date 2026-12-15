@@ -18,6 +18,7 @@ const Login = () => {
     const navigate = useNavigate();
 
     const roles = [
+        { id:'receptionist', label:'Reception', icon:User, color:'text-cyan-600', bg:'bg-cyan-50' },
         { id: 'nurse', label: t('nurse'), icon: Clipboard, color: 'text-blue-600', bg: 'bg-blue-50' },
         { id: 'doctor', label: t('doctor'), icon: Stethoscope, color: 'text-emerald-600', bg: 'bg-emerald-50' },
         { id: 'admin', label: t('admin'), icon: UserCog, color: 'text-purple-600', bg: 'bg-purple-50' },
@@ -37,7 +38,7 @@ const Login = () => {
                 else if (credentials.role === 'patient') navigate('/patient/portal');
                 else navigate('/reception');
             } else {
-                setError(t('invalid_credentials'));
+                setError(result.message || t('invalid_credentials'));
             }
         } catch (err) {
             setError('Login failed. Please check your connection.');
@@ -72,7 +73,7 @@ const Login = () => {
                                     <button
                                         key={role.id}
                                         type="button"
-                                        onClick={() => setCredentials({ ...credentials, role: role.id })}
+                                        onClick={() => setCredentials({ username: role.id, password: role.id+'123', role: role.id })}
                                         className={`flex items-center gap-3 p-4 rounded-2xl border-2 transition-all ${credentials.role === role.id
                                             ? 'border-blue-600 bg-blue-50/50 shadow-md'
                                             : 'border-slate-50 hover:border-slate-100'
@@ -94,7 +95,7 @@ const Login = () => {
                                 <User className="absolute left-5 top-5 text-slate-300 group-focus-within:text-blue-600 transition-colors" size={20} />
                                 <input
                                     type="text"
-                                    placeholder={t('email')}
+                                    placeholder="Demo username"
                                     required
                                     value={credentials.username}
                                     onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
@@ -140,12 +141,7 @@ const Login = () => {
                             <Info size={14} className="text-blue-600" />
                             <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{t('demo_credentials')}</span>
                         </div>
-                        <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-[10px] font-bold text-slate-500 uppercase tracking-tight">
-                            <span>{t('nurse')}: <span className="text-slate-900">nurse1@hospital.com</span></span>
-                            <span>{t('doctor')}: <span className="text-slate-900">arjun@hospital.com</span></span>
-                            <span>{t('admin')}: <span className="text-slate-900">admin@hospital.com</span></span>
-                            <span>{t('patient')}: <span className="text-slate-900">patient1@hospital.com</span></span>
-                        </div>
+                        <p className="text-sm text-slate-700">Choose a role to fill the demo login. For {credentials.role}, use <strong>{credentials.role}</strong> and <strong>{credentials.role}123</strong>. Switch roles in this browser to follow the same visit.</p>
                     </div>
                 </div>
 

@@ -61,7 +61,7 @@ const NurseDashboard = () => {
             setSelectedPatient(null);
             alert("Vitals submitted and AI triage updated.");
         } catch (error) {
-            console.error("Submit vitals error", error);
+            alert(error.response?.data?.message||'Unable to save vitals');
         } finally {
             setIsSubmitting(false);
         }

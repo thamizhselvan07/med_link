@@ -157,7 +157,7 @@ const TriageQueuePage = () => {
                         <Thermometer size={14} className="text-amber-600" />
                         <span className="text-xs font-black text-slate-400 uppercase">Temp</span>
                     </div>
-                    <p className="text-lg font-black text-amber-600">{patient.temperature}°F</p>
+                    <p className="text-lg font-black text-amber-600">{patient.temperature}°C</p>
                 </div>
                 <div className="bg-blue-50 p-3 rounded-xl">
                     <div className="flex items-center gap-2 mb-1">
@@ -282,6 +282,7 @@ const TriageQueuePage = () => {
                             </div>
                         )}
                         {/* Medium */}
+                        {queue.review?.length > 0 && <section><h2 className="font-bold mb-3">Needs staff review</h2>{queue.review.map(patient=><PatientCard key={patient.id} patient={patient} category="medium" />)}</section>}
                         {queue.medium?.length > 0 && (
                             <div>
                                 <h2 className="text-2xl font-black text-orange-600 mb-4 flex items-center gap-2"><Activity size={24} /> Medium Priority</h2>
