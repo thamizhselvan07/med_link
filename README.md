@@ -1,6 +1,6 @@
 # MED+ · Patient intake and hospital queue simulator
 
-[Open MED+](https://med-link-ten.vercel.app/) · [Choose a role](https://med-link-ten.vercel.app/login) · [Try intake](https://med-link-ten.vercel.app/patient/start) · [API readiness](https://med-link-dhdf.onrender.com/health)
+[Open MED+](https://med-link-ten.vercel.app/) · [Choose a role](https://med-link-ten.vercel.app/login) · [Try intake](https://med-link-ten.vercel.app/patient/start) · [API readiness](https://med-link-api-production.up.railway.app/health)
 
 Follow one fictional hospital visit from check-in to a nurse recording measurements, a doctor accepting an appointment and a patient viewing the result. Change roles in the same browser to see how each action updates the queue and schedule.
 
@@ -31,7 +31,7 @@ A new browser workspace starts with **6 fictional patients, 5 doctors, 3 appoint
 
 ```mermaid
 flowchart TD
-    A[React and Vite on Vercel] --> B[Node HTTP API on Render]
+    A[React and Vite on Vercel] --> B[Node HTTP API on Railway]
     B --> C{Workspace and role checks}
     C --> D[Intake and vitals]
     C --> E[Appointment requests]
@@ -83,13 +83,18 @@ Open [localhost:5173](http://localhost:5173). Check [localhost:5000/health](http
 | Service | Root | Build | Start or output |
 | --- | --- | --- | --- |
 | Vercel | `frontend` | `npm run build` | `dist` |
-| Render | `backend` | `npm install` | `npm start` |
+| Railway | `backend` | Node 22 image, verified source archive | `node server.js` |
 
-Keep the existing projects linked to `main` to preserve their domains. The browser needs only the public API origin. Keep all database credentials in the backend host's secret settings.
+Vercel builds from `main`. The Railway service runs [backend revision 092d6c1](https://github.com/thamizhselvan07/med_link/tree/092d6c15e6c2927b3bc66a39df782ba660a54e6c/backend) from a pinned GitHub source archive. It checks SHA-256 before starting. To release backend changes, update both the archive commit and checksum in the Railway start command or connect the repository directly. Frontend pushes alone do not update the API.
+
+SQLite runs on the `medlink-db` volume mounted at `/data` with one API instance. The deployment uses the Railway trial allowance and may sleep while idle. The first request can take longer. The old Render deployment is outside this release.
+
+The browser needs only the public API origin. Keep all database credentials in the backend host's secret settings.
 
 | Variable | Location | Purpose |
 | --- | --- | --- |
-| `VITE_API_URL` | Frontend | API origin without a trailing slash or `/api` |
+| `VITE_MEDLINK_ORIGIN` | Frontend | Optional production API origin without a trailing slash or `/api` |
+| `VITE_API_URL` | Frontend | Local development API origin |
 | `MONGODB_URI` | Backend | Optional database URI including database name. Enables the isolated `medlink_demo_v2` collection and expiry index |
 | `DEMO_DB_PATH` | Backend | SQLite file path when no MongoDB URI is configured. Defaults to `medlink-demo.sqlite` |
 | `FRONTEND_ORIGIN` | Backend | Additional allowed browser origin |
@@ -99,7 +104,7 @@ The API seeds each workspace on first use. Existing clinical collections and leg
 
 ## Verification and troubleshooting
 
-- **Readiness** — [Health](https://med-link-dhdf.onrender.com/health) should include `version`, `database` and `mode` after checking the data store. A failed check returns HTTP 503.
+- **Readiness** — [Health](https://med-link-api-production.up.railway.app/health) should include `version`, `database` and `mode` after checking the data store. A failed check returns HTTP 503.
 - **Session expired** — Sign in again. Keep role changes in the same browser profile. Clearing site storage starts a separate workspace.
 - **Booking conflict** — Check pending and confirmed appointments before choosing another time. The booking window is 90 days.
 - **Tests** — [Integration tests](backend/test/app.test.js) exercise missing inputs, ordering, workspace isolation, concurrent reservations, failed writes, SQLite reopen, assignment and logout. They use synthetic records only.

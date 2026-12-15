@@ -22,8 +22,6 @@ const PatientDashboard = () => {
     useEffect(() => {
         const fetchPatientData = async () => {
             try {
-                // In demo, we fetch all patients and find the one matching the current user's name
-                // or just take the first one if it's a generic patient login
                 {
                     const detailRes = await axios.get('/patients/me');
                     const data = detailRes.data;
