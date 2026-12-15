@@ -1,6 +1,6 @@
 import React,{useState} from 'react'
 import {Link,useNavigate} from 'react-router-dom'
-import {Activity,ArrowRight,Check,User,Stethoscope,ClipboardList,Building2,ShieldCheck,ChevronRight,Clock,CalendarDays} from 'lucide-react'
+import {Activity,ArrowRight,ScanLine,User,Stethoscope,ClipboardList,Building2,ShieldCheck,ChevronRight,QrCode} from 'lucide-react'
 import {useAuth} from '../contexts/AuthContext'
 import {useLanguage} from '../contexts/LanguageContext'
 import LanguageSwitcher from '../components/common/LanguageSwitcher'
@@ -12,7 +12,7 @@ const roles=[
     ['receptionist',Building2,'Register a walk-in visit','/reception'],
     ['admin',ShieldCheck,'Monitor the queue and workspace activity','/admin']
 ]
-export const Brand=()=> <Link className="brand" to="/"><span><Activity size={25}/></span>MED<b>+</b></Link>
+export const Brand=()=> <Link className="brand" to="/"><span><Activity size={25}/></span>MedHub<b>+</b></Link>
 export default function Login(){
     const {login}=useAuth()
     const {t,language}=useLanguage()
@@ -39,12 +39,12 @@ export default function Login(){
         <header><Brand/><div className="lineup"><LanguageSwitcher/><Link className="checkin" to="/patient/start">{tamil?'பதிவு செய்க':'Walk-in check-in'} <ArrowRight size={16}/></Link></div></header>
         <main className="gate">
             <section className="intro">
-                <span className="eyebrow"><span className="dot"/> {tamil?'மருத்துவமனை மாதிரி':'Hospital workflow demo'}</span>
-                <h1>{tamil?'ஒரே இடத்தில்':'One visit.'}<br/><em>{tamil?'ஐந்து பார்வைகள்.':'Five perspectives.'}</em></h1>
-                <p>{tamil?'ஒரே உலாவியில் வெவ்வேறு பாத்திரங்களைத் தேர்ந்தெடுத்து மாதிரி பதிவுகளைப் பார்க்கலாம்.':'Start as a patient, request a visit, then switch to the doctor’s view to confirm it. Your demo records stay together in this browser.'}</p>
-                <div className="example">
-                    <div className="lineup"><span className="mark"><CalendarDays/></span><div><b>Sample appointment</b><small>Asha Demo · Cardiology</small></div></div>
-                    <div className="steps"><span><Check/>Requested</span><i/><span><Clock/>Review</span><i/><span><Check/>Booked</span></div>
+                <span className="eyebrow"><span className="dot"/> {tamil?'மெட்ஹப் ரிலே':'MedHub+ Relay'}</span>
+                <h1>{tamil?'பேசாமல்':'Ask for help'}<br/><em>{tamil?'உதவி கேட்கலாம்.':'without speaking.'}</em></h1>
+                <p>{tamil?'தமிழ், ஆங்கிலம் அல்லது தங்கிலீஷில் எழுதுங்கள். உங்கள் போனில் உதவி அட்டையை உருவாக்குங்கள்.':'Type in Tamil, English or Tanglish. Create a bilingual access pass on your phone and show it at reception, even offline after setup.'}</p>
+                <div className="relay-links">
+                    <a className="primary" href={tamil?'/relay/?lang=ta':'/relay/'}><QrCode size={21}/>{tamil?'உதவி அட்டை உருவாக்கு':'Create access pass'}<ArrowRight size={18}/></a>
+                    <a className="secondary" href={tamil?'/relay/?desk=1&lang=ta':'/relay/?desk=1'}><ScanLine size={19}/>{tamil?'ஸ்கேன் செய்க':'Scan a pass'}</a>
                 </div>
             </section>
             <form onSubmit={enter} className="portal-card picker">

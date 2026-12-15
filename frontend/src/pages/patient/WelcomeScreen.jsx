@@ -35,6 +35,7 @@ const WelcomeScreen = () => {
                         </h2>
                     </div>
 
+                    <a className="secondary" href="/relay/">Create a bilingual access pass · உதவி அட்டை</a>
                     <button
                         onClick={() => navigate('/patient/form')}
                         className="w-full bg-blue-600 hover:bg-blue-700 text-white p-8 rounded-[30px] shadow-2xl shadow-blue-200 transition-all active:scale-95 flex items-center justify-center gap-4 group"

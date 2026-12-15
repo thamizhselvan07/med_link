@@ -1,4 +1,10 @@
-# MED+ · Patient intake and hospital queue simulator
+# MedHub+ · Hospital accessibility and intake
+
+**[Open Relay](https://med-link-ten.vercel.app/relay/)** · [Staff scanner](https://med-link-ten.vercel.app/relay/?desk=1) · [Pitch, architecture and evaluation](RELAY.md)
+
+Relay helps someone ask for support at a hospital desk in English, Tamil or Tanglish. Try **Tanglish**, choose the two suggested requests, then create a bilingual pass. Staff can read it on the same phone or scan it offline on another device. No account required. Use fictional examples only.
+
+## Existing MED+ queue simulator
 
 [Open MED+](https://med-link-ten.vercel.app/) · [Choose a role](https://med-link-ten.vercel.app/login) · [Try intake](https://med-link-ten.vercel.app/patient/start) · [API readiness](https://med-link-api-production.up.railway.app/health)
 

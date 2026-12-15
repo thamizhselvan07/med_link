@@ -6,6 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig(({mode}) => {
     const env=loadEnv(mode, process.cwd(), 'VITE_')
     return {
+    build: { rollupOptions: { input: ['index.html','relay/index.html'] } },
     define: {
         'import.meta.env.VITE_API_URL': JSON.stringify(mode === 'production' ? (env.VITE_MEDLINK_ORIGIN || 'https://med-link-api-production.up.railway.app') : (env.VITE_API_URL || 'http://localhost:5000'))
     },
@@ -14,15 +15,20 @@ export default defineConfig(({mode}) => {
         VitePWA({
             registerType: 'autoUpdate',
             workbox: {
-                navigateFallback: null,
-                globPatterns: ['assets/**/*.{js,css,woff2}'],
+                navigateFallback: 'relay/index.html',
+                navigateFallbackAllowlist: [/^\/relay(?:\/|$|\?)/],
+                globPatterns: ['relay/index.html','relay-*.png','assets/**/*.{js,css,woff2}'],
                 cleanupOutdatedCaches: true
             },
             manifest: {
-                name: 'MED+ Hospital workflow demo',
-                short_name: 'MED+',
-                description: 'Synthetic patient intake, queues and appointments',
-                theme_color: '#3b82f6',
+                name: 'MedHub+ Relay',
+                start_url: '/relay/',
+                display: 'standalone',
+                background_color: '#eff6f7',
+                icons: [192,512].map(n=>({src:'/relay-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any'})),
+                short_name: 'Relay',
+                description: 'Bilingual accessibility passes for hospital visits',
+                theme_color: '#10384a',
             }
         })
     ],

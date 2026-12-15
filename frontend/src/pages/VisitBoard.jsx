@@ -61,7 +61,8 @@ export default function VisitBoard(){
     }
     return <GlobalLayout><div className="module">
         <div className="spread"><div><h1>{nurse?t('vitals'):t('triage_queue')}</h1><p>Active visits · Order reflects simulated priority · Updates every 15 seconds</p></div>
-        <button className="secondary" onClick={()=>{fail('');refresh(n=>n+1)}}>Refresh</button></div>
+        <div className="lineup"><a className="secondary" href="/relay/?desk=1">Scan access pass</a>
+        <button className="secondary" onClick={()=>{fail('');refresh(n=>n+1)}}>Refresh</button></div></div>
         <div className="two"><input className="control" aria-label="Search queue" value={search} placeholder="Patient name, token, doctor or department" onChange={e=>query(e.target.value)}/>
         <select className="control" aria-label="Filter by status" value={state} onChange={e=>filter(e.target.value)}>
             <option value="">All active visits</option>{Object.entries(states).filter(([k])=>!nurse||k!=='with_doctor').map(([k,v])=><option key={k} value={k}>{v}</option>)}

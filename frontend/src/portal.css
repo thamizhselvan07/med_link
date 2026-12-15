@@ -98,3 +98,16 @@ button:disabled{cursor:wait;opacity:.6}
 .canvas :has(>table){overflow-x:auto}.module .spread>*{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.relay-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.relay-links a{min-height:48px;text-decoration:none;justify-content:center;padding:13px 17px}
+@media(max-width:740px){
+ .entry .gate{grid-template-columns:minmax(0,1fr)}
+ .entry .intro h1{font-size:clamp(29px,7vw,36px)}
+ .entry .intro h1 em{margin:0 0 0 7px}
+ .relay-links{margin-top:18px;gap:8px}
+ .relay-links a{padding:12px;font-size:13px;gap:6px;flex:auto}
+ .entry .brand{flex-shrink:0}
+ .entry>header .lineup{flex-wrap:wrap;justify-content:flex-end}
+ .entry>header{height:auto;min-height:78px}
+ .module .spread .lineup{flex-wrap:wrap}
+}

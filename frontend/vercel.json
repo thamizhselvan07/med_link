@@ -7,6 +7,14 @@
   ],
   "rewrites": [
     {
+      "source": "/relay",
+      "destination": "/relay/index.html"
+    },
+    {
+      "source": "/relay/",
+      "destination": "/relay/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -71,6 +79,19 @@
         {
           "key": "Cache-Control",
           "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/relay/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(), geolocation=()"
         }
       ]
     }

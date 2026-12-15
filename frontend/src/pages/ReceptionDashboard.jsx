@@ -17,6 +17,7 @@ export default function ReceptionDashboard(){
         finally{save(false)}
     }
     return <GlobalLayout><div className="module">
+        <a className="secondary" href="/relay/?desk=1">Scan a MedHub+ Relay access pass</a>
         <h1>Register a walk-in</h1><div className="two">
             <form className="portal-card grid gap-4" onSubmit={submit}>
                 <label>Fictional name<input className="control" name="name" maxLength={70} required/></label>
