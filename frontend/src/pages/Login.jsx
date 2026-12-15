@@ -11,7 +11,11 @@ import {
 
 const Login = () => {
     const { t } = useLanguage();
-    const [credentials, setCredentials] = useState({ username: '', password: '', role: 'nurse' });
+    const [credentials, setCredentials] = useState(() => {
+        const requested = new URLSearchParams(location.search).get('role')
+        const role = ['patient','doctor','nurse','admin','receptionist'].includes(requested) ? requested : 'nurse'
+        return {role,username:role,password:role+'123'}
+    });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const { login } = useAuth();

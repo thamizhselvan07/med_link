@@ -79,6 +79,9 @@ const DoctorAppointments = () => {
 
     const getRiskColor = (level) => {
         switch (level?.toLowerCase()) {
+            case 'review': return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+            case 'emergency':
+            case 'high':
             case 'critical': return 'bg-red-100 text-red-700 border-red-200';
             case 'medium': return 'bg-orange-100 text-orange-700 border-orange-200';
             default: return 'bg-emerald-100 text-emerald-700 border-emerald-200';

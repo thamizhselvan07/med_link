@@ -1,106 +1,74 @@
-# 🏥 MED+ - Smart Healthcare & Patient Management System
+# MED+ · Patient intake and hospital queue simulator
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-18+-blue.svg)](https://reactjs.org/)
+[Open MED+](https://med-link-ten.vercel.app/) · [Choose a role](https://med-link-ten.vercel.app/login) · [Try intake](https://med-link-ten.vercel.app/patient/start) · [API readiness](https://med-link-dhdf.onrender.com/health)
 
-🚀 **AI-Powered Healthcare Platform for Smart Patient Triage, Booking & Management**
-Built for Kanini Hackathon 2026
+Follow one fictional hospital visit from check-in to a nurse recording measurements, a doctor accepting an appointment and a patient viewing the result. Change roles in the same browser to see how each action updates the queue and schedule.
 
----
+> **Educational demo. Use invented data only.** Public demo accounts share a workspace within one browser profile. MED+ cannot diagnose, provide medical advice, dispatch an ambulance, contact a clinician or send an SMS. Never use it for patient care.
 
-## 🌐 Live Deployment
+## Try it in three minutes
 
-[![Frontend](https://img.shields.io/badge/Frontend-Vercel-black?logo=vercel)](https://med-link-ten.vercel.app/)
-[![Backend](https://img.shields.io/badge/Backend-Render-blue?logo=render)](https://med-link-dhdf.onrender.com/)
+1. Open the [patient login](https://med-link-ten.vercel.app/login?role=patient). Choose **Patient** and submit the filled demo credentials. Open **Doctors**, select a future time on the hour or half hour and request Dr. Priya Sharma.
+2. Sign out. Choose [Doctor](https://med-link-ten.vercel.app/login?role=doctor) in the **same browser**. Open [Appointments](https://med-link-ten.vercel.app/doctor/appointments) and accept the request for Asha Demo. Check the schedule for that day.
+3. Switch back to Patient. Check **Appointments** and **Notifications** for the confirmation. A second request for the same slot should be rejected.
+4. For a separate walk-in visit, use [Intake](https://med-link-ten.vercel.app/patient/start). Try a fictional name, age and symptom. Skip measurements to see how incomplete records are handled. Save the token, then sign in as Nurse to find that visit in the queue.
 
-🚀 Try the app live:
+### Demo access
 
-* 🌍 Frontend: https://med-link-ten.vercel.app/
-* ⚙️ Backend API: https://med-link-dhdf.onrender.com/
+| Role | Username | Password | What to try |
+| --- | --- | --- | --- |
+| Patient | `patient` | `patient123` | Asha Demo's visits, reports and booking requests |
+| Doctor | `doctor` | `doctor123` | Dr. Priya Sharma's requests, schedule and reports |
+| Nurse | `nurse` | `nurse123` | Record measurements and inspect queue order |
+| Reception | `receptionist` | `receptionist123` | Register a fictional walk-in |
+| Administrator | `admin` | `admin123` | Review intake counts and active visits |
 
-> ⚡ Fully deployed system — no setup required
+For other doctors, select Doctor and enter `doctor2`, `doctor3`, `doctor4` or `doctor6` for Arjun, Sanjay, Kavya or Anjali respectively. Append `123` to the username for the password.
 
----
+A new browser workspace starts with **6 fictional patients, 5 doctors, 3 appointments and 1 report**. The appointments cover pending, booked and completed states. The patient login always opens P001. A kiosk token tracks a separate visit. Use a private window for an independent demo.
 
-## 🎯 Overview
+## Architecture
 
-**MED+** is a complete hospital and patient management system designed to improve healthcare efficiency using AI and real-time data.
+```mermaid
+flowchart TD
+    A[React and Vite on Vercel] --> B[Node HTTP API on Render]
+    B --> C{Workspace and role checks}
+    C --> D[Intake and vitals]
+    C --> E[Appointment requests]
+    D --> F[Rule-based queue ordering]
+    E --> G[Confirmation and notifications]
+    F --> H[Versioned workspace]
+    G --> H
+    H --> I{Configured storage}
+    I -->|MongoDB URI| J[(MongoDB)]
+    I -->|Local file| K[(SQLite)]
+    H --> L[Dashboard queries]
+    L --> A
+```
 
-It combines:
+- **Data integrity** — One database handles a workspace. Every update checks the previous revision before committing. Conflicting requests retry against fresh data. A failed write cannot produce a booking confirmation.
+- **Scheduling** — A pending request reserves the time for both doctor and patient. Rejection releases it. Confirmation and completion enforce the previous state. Times are stored in UTC and grouped by Indian calendar day.
+- **Data boundaries** — Each browser generates a random workspace key. Sign-in creates a four-hour session. A new login replaces the previous session. Workspaces expire 24 hours after their last write. This is a small demo with public role switching, not a production identity system.
+- **Updates** — Screens refresh by polling. The waiting view displays queue tokens without patient names. The staff view requires a role session.
+- **Languages** — UI dictionaries cover English, Tamil, Hindi, Telugu, Malayalam and Kannada. Coverage varies. Free text is preserved without external translation. Voice input depends on browser support.
 
-* 🚑 **Smart Patient Triage** – AI-based risk assessment & priority scoring
-* 👨‍⚕️ **Doctor Booking System** – real-time availability & scheduling
-* 🌐 **Multilingual Support** – supports multiple Indian languages
-* 🎤 **Voice Input** – speech-to-text for symptom capture
-* 📊 **Analytics Dashboard** – real-time monitoring and insights
+## How the score works
 
----
+[The scoring module](backend/ai/riskModel.js) uses deterministic rules. Missing measurements leave the score unassigned. Selected text flags can trigger manual review. Labels include `REVIEW`, `LOW`, `MEDIUM`, `HIGH` and `EMERGENCY`. The numbers illustrate sorting only. No clinical accuracy, trained-model performance or diagnostic validity has been established.
 
-## ✨ Key Features
+## Run locally
 
-### 🧠 Intelligent Triage System
-
-* AI-powered risk classification (Critical / Medium / Low)
-* Automated priority scoring (0–100)
-* Real-time patient queue management
-* Department-based routing
-
-### 👨‍⚕️ Doctor Booking & Management
-
-* One-click doctor assignment
-* Capacity tracking
-* No double-booking validation
-* Department matching
-
-### 🌍 Multilingual Interface
-
-* Supports multiple Indian languages
-* Instant language switching
-* Persistent user preferences
-
-### 🔐 Role-Based Access
-
-* 👨‍💼 Admin – system analytics & control
-* 👨‍⚕️ Doctor – patient treatment workspace
-* 👩‍⚕️ Nurse – triage & vitals management
-* 🧑‍💼 Receptionist – patient registration
-* 🧑‍🦱 Patient – health dashboard
-
-### 📱 Patient Portal
-
-* Personal health dashboard
-* Medical history tracking
-* Appointment management
-* AI insights
-
----
-
-## 🚀 Quick Start
-
-### 📌 Prerequisites
-
-* Node.js 18+
-* Git installed
-
----
-
-### ⚙️ Installation
+Use **Node.js 22.16+ on the 22.x line** and npm. The default SQLite path requires no external database process.
 
 ```bash
 git clone https://github.com/thamizhselvan07/med_link.git
-cd med_link
-```
-
-### Backend Setup
-
-```bash
-cd backend
+cd med_link/backend
 npm install
-node server.js
+npm test
+npm start
 ```
 
-### Frontend Setup
+In a second terminal from the repository root, start the UI.
 
 ```bash
 cd frontend
@@ -108,124 +76,44 @@ npm install
 npm run dev
 ```
 
----
+Open [localhost:5173](http://localhost:5173). Check [localhost:5000/health](http://localhost:5000/health) for readiness. Run `npm run build` in `frontend` to verify the production bundle.
 
-## 🔐 Demo Credentials
+## Deployment and data lifecycle
 
-| Role         | Username     | Password        |
-| ------------ | ------------ | --------------- |
-| Admin        | admin        | admin123        |
-| Doctor       | doctor       | doctor123       |
-| Nurse        | nurse        | nurse123        |
-| Receptionist | receptionist | receptionist123 |
-| Patient      | patient      | patient123      |
+| Service | Root | Build | Start or output |
+| --- | --- | --- | --- |
+| Vercel | `frontend` | `npm run build` | `dist` |
+| Render | `backend` | `npm install` | `npm start` |
 
----
+Keep the existing projects linked to `main` to preserve their domains. The browser needs only the public API origin. Keep all database credentials in the backend host's secret settings.
 
-## 🏗️ Tech Stack
+| Variable | Location | Purpose |
+| --- | --- | --- |
+| `VITE_API_URL` | Frontend | API origin without a trailing slash or `/api` |
+| `MONGODB_URI` | Backend | Optional database URI including database name. Enables the isolated `medlink_demo_v2` collection and expiry index |
+| `DEMO_DB_PATH` | Backend | SQLite file path when no MongoDB URI is configured. Defaults to `medlink-demo.sqlite` |
+| `FRONTEND_ORIGIN` | Backend | Additional allowed browser origin |
+| `PORT` | Backend | Host-assigned HTTP port, locally 5000 |
 
-### Frontend
+The API seeds each workspace on first use. Existing clinical collections and legacy JSON fixtures are never imported. **A local SQLite file on an ephemeral host may reset on restart or redeploy.** Use MongoDB or a mounted persistent disk for restart persistence. SQLite is intended for a single service instance. Never commit a URI or a database file.
 
-* React 18
-* Vite
-* TailwindCSS
-* Axios
+## Verification and troubleshooting
 
-### Backend
+- **Readiness** — [Health](https://med-link-dhdf.onrender.com/health) should include `version`, `database` and `mode` after checking the data store. A failed check returns HTTP 503.
+- **Session expired** — Sign in again. Keep role changes in the same browser profile. Clearing site storage starts a separate workspace.
+- **Booking conflict** — Check pending and confirmed appointments before choosing another time. The booking window is 90 days.
+- **Tests** — [Integration tests](backend/test/app.test.js) exercise missing inputs, ordering, workspace isolation, concurrent reservations, failed writes, SQLite reopen, assignment and logout. They use synthetic records only.
 
-* Node.js
-* Express.js
-* SQLite
-* JWT Authentication
+## Code map
 
-### AI/ML
+| Path | Responsibility |
+| --- | --- |
+| [server.js](backend/server.js) | HTTP boundary, demo sessions and readiness |
+| [routes/demo.js](backend/routes/demo.js) | Role checks, booking transitions and dashboard queries |
+| [demo.js](backend/demo.js) | Seed records and queue ordering |
+| [config/db.js](backend/config/db.js) | SQLite and MongoDB adapters |
+| [Frontend](frontend/src) | React screens, language dictionaries and navigation |
 
-* Risk scoring system
-* Priority-based triage logic
+The active API uses the modules above. Older SQL controllers, sample files and SMS integrations are excluded from the running server. Production use would require independent clinical validation, individual identities, privacy and security review, tested backups and operational monitoring.
 
----
-
-## 📊 API Endpoints
-
-### Authentication
-
-* POST /api/auth/login
-* POST /api/auth/register
-
-### Patients
-
-* GET /api/patients/queue
-* POST /api/patients
-
-### Triage
-
-* GET /triage/queue
-* POST /triage/add
-
-### Booking
-
-* GET /booking/doctors
-* POST /booking/book
-
----
-
-## 📁 Project Structure
-
-```
-med_link/
-├── backend/
-├── frontend/
-├── README.md
-```
-
----
-
-## 🏆 Hackathon Highlights
-
-* ✅ Fully working full-stack system
-* ✅ Real-time hospital workflow
-* ✅ AI-powered decision system
-* ✅ Clean UI + responsive design
-* ✅ Scalable architecture
-
----
-
-## 🚀 Future Enhancements
-
-* WebSocket real-time updates
-* SMS/email notifications
-* Mobile app (React Native)
-* Payment integration
-* Telemedicine support
-
----
-
-## 🤝 Contributing
-
-1. Fork the repo
-2. Create a branch
-3. Commit changes
-4. Push and open PR
-
----
-
-## 📄 License
-
-MIT License
-
----
-
-## 👨‍💻 Developer
-
-**Thamizh Selvan Gopi**
-GitHub: https://github.com/thamizhselvan07
-
----
-
-## ⭐ Support
-
-If you like this project, give it a ⭐ on GitHub!
-
----
-
-**Made with ❤️ for smarter healthcare**
+Built by [Thamizh Selvan Gopi](https://github.com/thamizhselvan07) for Kanini Hackathon 2026.

@@ -53,6 +53,7 @@ const PatientDashboard = () => {
         </PatientLayout>
     );
 
+    if(!patientData) return <PatientLayout>Patient record unavailable. Please retry.</PatientLayout>
     const latestVitals = patientData?.vitals?.[0] || {};
     const riskLevel = aiReport?.risk_level || patientData?.risk_level || '—';
 
@@ -122,7 +123,7 @@ const PatientDashboard = () => {
                                 </div>
                                 <span className={`px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg ${riskLevel.toLowerCase() === 'critical' || riskLevel.toLowerCase() === 'emergency' ? 'bg-red-600 text-white shadow-red-100' :
                                     riskLevel.toLowerCase() === 'high' ? 'bg-orange-500 text-white shadow-orange-100' :
-                                        riskLevel.toLowerCase() === 'medium' ? 'bg-amber-100 text-amber-700 border-amber-200' :
+                                        ['medium','review'].includes(riskLevel.toLowerCase()) ? 'bg-amber-100 text-amber-700 border-amber-200' :
                                             'bg-emerald-600 text-white shadow-emerald-100'
                                     }`}>
                                     {t('risk_level')}: {t(riskLevel.toLowerCase()) || riskLevel}

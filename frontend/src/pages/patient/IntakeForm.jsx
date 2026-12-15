@@ -21,7 +21,11 @@ const IntakeForm = () => {
     const [diseaseSearch, setDiseaseSearch] = useState('');
     const totalSteps = 6;
 
-    const nextStep = () => currentStep < totalSteps ? setCurrentStep(c => c + 1) : navigate('/patient/review');
+    const nextStep = () => {
+        if (currentStep===1 && (!patientData.name.trim() || patientData.age==='' || +patientData.age<0 || +patientData.age>125)) return alert('Enter a demo name and age.')
+        if (currentStep===totalSteps && !patientData.symptoms.trim() && !patientData.transcribed_text && !patientData.selected_symptoms.length) return alert('Add a symptom before submitting.')
+        currentStep < totalSteps ? setCurrentStep(c => c + 1) : navigate('/patient/review')
+    };
     const prevStep = () => currentStep > 1 ? setCurrentStep(c => c - 1) : navigate('/patient/start');
 
     const handleInputChange = (e) => {
@@ -302,17 +306,7 @@ const IntakeForm = () => {
                                     </div>
                                 </div>
 
-                                <div className="pt-8">
-                                    <div className="bg-blue-600 p-12 rounded-[40px] text-white flex flex-col items-center gap-6 relative overflow-hidden group cursor-pointer shadow-2xl shadow-blue-200">
-                                        <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-125 transition-transform"><FileUp size={120} /></div>
-                                        <FileUp size={60} strokeWidth={2.5} />
-                                        <div className="text-center">
-                                            <h3 className="text-2xl font-black mb-1">{t('upload_reports')}</h3>
-                                            <p className="text-blue-200 font-medium">{t('upload_subtitle')}</p>
-                                        </div>
-                                        <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" multiple onChange={(e) => console.log(e.target.files)} />
-                                    </div>
-                                </div>
+                                <p className="bg-blue-50 text-slate-800 p-6 rounded-2xl">Use a fictional name and sample values. This demo does not upload files, phone numbers or insurance details.</p>
                             </div>
                         )}
                     </div>

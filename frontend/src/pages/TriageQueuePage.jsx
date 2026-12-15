@@ -100,6 +100,9 @@ const TriageQueuePage = () => {
 
     const getRiskColor = (riskLevel) => {
         switch (riskLevel?.toLowerCase()) {
+            case 'review': return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+            case 'emergency':
+            case 'high':
             case 'critical': return 'bg-red-600 text-white border-red-700';
             case 'medium': return 'bg-orange-500 text-white border-orange-600';
             case 'low': return 'bg-emerald-600 text-white border-emerald-700';
@@ -109,6 +112,9 @@ const TriageQueuePage = () => {
 
     const getRiskBadge = (riskLevel) => {
         switch (riskLevel?.toLowerCase()) {
+            case 'review': return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+            case 'emergency':
+            case 'high':
             case 'critical': return 'bg-red-100 text-red-700 border-red-200';
             case 'medium': return 'bg-orange-100 text-orange-700 border-orange-200';
             case 'low': return 'bg-emerald-100 text-emerald-700 border-emerald-200';

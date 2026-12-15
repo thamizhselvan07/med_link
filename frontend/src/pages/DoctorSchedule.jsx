@@ -16,6 +16,11 @@ const DoctorSchedule = () => {
         return monday.toISOString().split('T')[0];
     });
 
+    const moveWeek = offset => {
+        const date = new Date(Date.parse(currentWeekStart)+offset*7*86400000).toISOString().slice(0,10)
+        setCurrentWeekStart(date)
+        setSelectedDate(date)
+    }
     const doctorId = localStorage.getItem('doctor_id') || 'D1';
 
     useEffect(() => {
@@ -28,7 +33,7 @@ const DoctorSchedule = () => {
         }, 15000);
 
         return () => clearInterval(interval);
-    }, [doctorId, currentWeekStart]);
+    }, [doctorId, currentWeekStart, selectedDate]);
 
     useEffect(() => {
         fetchSchedule();
@@ -71,6 +76,9 @@ const DoctorSchedule = () => {
 
     const getRiskColor = (level) => {
         switch (level?.toLowerCase()) {
+            case 'review': return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+            case 'emergency':
+            case 'high':
             case 'critical': return 'bg-red-100 text-red-700 border-red-200';
             case 'medium': return 'bg-orange-100 text-orange-700 border-orange-200';
             default: return 'bg-emerald-100 text-emerald-700 border-emerald-200';
@@ -103,8 +111,8 @@ const DoctorSchedule = () => {
                             <div className="flex items-center justify-between mb-6">
                                 <h3 className="font-bold text-slate-900">Weekly Schedule</h3>
                                 <div className="flex gap-2">
-                                    <button className="p-1 hover:bg-slate-100 rounded opacity-50 cursor-not-allowed"><ChevronLeft size={16} /></button>
-                                    <button className="p-1 hover:bg-slate-100 rounded opacity-50 cursor-not-allowed"><ChevronRight size={16} /></button>
+                                    <button onClick={()=>moveWeek(-1)} className="p-1 hover:bg-slate-100 rounded"><ChevronLeft size={16} /></button>
+                                    <button onClick={()=>moveWeek(1)} className="p-1 hover:bg-slate-100 rounded"><ChevronRight size={16} /></button>
                                 </div>
                             </div>
                             <div className="space-y-2">
