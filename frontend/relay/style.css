@@ -111,3 +111,17 @@ h2:lang(ta){font-size:20px}
 .card nav{align-items:stretch}
 .card nav button:lang(ta){font-size:12px}
 @media(max-width:420px){.card nav svg{display:none}.card nav button{font-size:12px;min-height:48px}}
+.helpNow{width:100%;color:#982323;background:#fff2ee;border:1px solid #e3b1a9;margin-bottom:12px}
+.listen,.aloud,.phrases,.card nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.listen button,.aloud button,.phrases button,.caption button{border:1px solid #b1cfd0;background:white;color:#065952;font-size:14px;line-height:1.45;padding:8px;overflow-wrap:anywhere}
+.listen p,.aloud p{grid-column:1/-1}
+.listen svg,.aloud svg{width:18px;height:18px;flex:none}
+.card .match{display:block}
+.caption{padding:16px;border-radius:15px;background:#edf8f5;margin:14px auto;overflow-wrap:anywhere}
+.caption strong,.caption span,.caption small{display:block;margin-bottom:12px}
+.caption strong{font-size:24px}
+main.urgent{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:stretch;background:#88172a;color:white;gap:20px;padding:clamp(18px,5vw,55px) max(5vw, calc((100vw - 650px)/2));overflow-wrap:anywhere}
+.urgent :is(h1,h2,p){color:white;margin:0;max-width:none}
+.urgent h1{font-size:clamp(36px,7vw,76px)}
+.urgent button{background:white;color:#831127}
+@media(min-width:560px){.card nav{grid-template-columns:repeat(4,minmax(0,1fr))}}

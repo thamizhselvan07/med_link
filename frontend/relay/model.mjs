@@ -1,3 +1,4 @@
+import {urgent} from './guard.mjs'
 // Bit positions in version 1 of the pass. Never reorder these labels.
 export const needs = [
   ["Tamil interpreter","தமிழ் மொழிபெயர்ப்பாளர்","Please help me speak with someone in Tamil.","தமிழில் பேச உதவுங்கள்."],
@@ -41,13 +42,43 @@ function vector(features){
   return v
 }
 const vectors=samples.map(({label,grams})=>({label,v:vector(grams)}))
+// One compact character language model per intent, including background.
+// Additive smoothing keeps unseen grams finite. The scores are not probabilities
+// of a patient's intent. Require agreement with the nearest example for backoff.
+const models=corpus.map(()=>({count:new Map(),total:0}))
+for(const {label,grams} of samples){
+  const m=models[label]
+  for(const gram of grams){
+    m.count.set(gram,(m.count.get(gram)||0)+1)
+    m.total++
+  }
+}
+function languageVote(v){
+  const ranking=models.map(({count,total},i)=>{
+    let score=0
+    for(const gram of v.keys())score+=Math.log(((count.get(gram)||0)+.25)/(total+.25*df.size))
+    return {i,score}
+  }).sort((a,b)=>b.score-a.score)
+  return ranking[0].score-ranking[1].score>=4?ranking[0].i:null
+}
 export const trainingSize=samples.length
 export function suggest(text) {
+  if(urgent(text))return []
+  // Separate semantic cues for hearing, literacy, mobility and wayfinding precede statistical matching.
   const found=new Set()
+  const literacy=/can(?:not|'t| not) (?:read|write)|unable to (?:read|write)|don.t know how to read|illiterate|padik+k?a.{0,14}(?:theri|mudi)|(?:படிக்க|எழுத).{0,12}(?:தெரிய|முடியா)|e(?:zh|l)uth.{0,10}theri(?:ya|la)/iu.test(text.normalize('NFC').replace(/[’‘]/g,"'"))
   for(const part of text.slice(0,240).normalize('NFC').toLowerCase().replace(/[’‘]/g,"'").split(/[,;.!?&+\n]|\b(?:and|but|however|aana|ana)\b|ஆனால்|மற்றும்|\bapram\b/u)){
     if(/\b(no|not|never|without|dont|don't|doesn't|isn't|won't|decline|unnecessary|already|fluently|vendam|venam|vendaam|venda|vena|thevai illa|thevai illai)\b|வேண்டாம்|தேவையில்லை|வேணாம்|வேண்டியதில்லை|தேவை இல்லை/u.test(part))continue
     // Acknowledgements and explicit preferences are not requests for equipment.
     if(/^\s*(?:thank you|thanks) for\b/u.test(part)||/\b(?:prefer|want) to walk\b/u.test(part))continue
+    if(/(?:registration|office).{0,20}(?:open|hours)|visit (?:a |my )?relative|fill panniten|coming later|வழி தெரியும்|வணக்கம்/.test(part))continue
+    if(literacy&&/read|write|illiterate|padik|படிக்க|எழுத|e(?:zh|l)uth|fill|நிரப்ப/.test(part)){found.add(4);continue}
+    if(/help me register|பதிவுக்கு உதவி|பதிவு செய்ய முடிய|fill (?:it|this|in) for me|fill panni|நிரப்பித் தர/.test(part)){found.add(4);continue}
+    if(/trouble hearing|கேட்க முடிய|type panni|deaf|(?:can.t|cannot) hear|kaa?dhu kek|e(?:zh|l)u[dt]h?i|காது கேட்க/.test(part)){found.add(2);continue}
+    if(/(?:friend|family member|carer).{0,16}with me|attendant come|துணை தேவை|(?:அம்மா|அப்பா|துணைவர்|உறவினர்).{0,15}உள்ளே விட|thaniya.{0,20}(?:baya|paya)|(?:afraid|scared).{0,16}alone|தனியாக.{0,12}பய/.test(part)){found.add(5);continue}
+    if(/படி ஏற முடிய|kaal weak|legs.{0,14}weak|(?:tired|struggle).{0,14}stairs|nadak+k?a.{0,15}kasht/.test(part)){found.add(1);continue}
+    if(/எங்குள்ள|lost my way|where is the .{1,22}room|how do i get to|point to the (?:entrance|exit)|where i should go|enga iru|guide me to|வழி தெரிய/.test(part)){found.add(3);continue}
+    if(/switch to tamil|tamil (?:is the only language|la .{0,12}explain|puriyara)/.test(part)){found.add(0);continue}
     const v=vector(features(part.replace(/\bwheelchairs\b/g,'wheelchair')))
     if(v.size<4)continue
     const scores=corpus.map(()=>0)
@@ -58,7 +89,12 @@ export function suggest(text) {
     }
     const [best,runner]=scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s)
     if(best.i===0&&/^\s*(?:i |we )(?:can )?speak tamil\s*$/u.test(part))continue
-    if(best.i<needs.length && best.s>=0.44 && best.s-runner.s>=0.09)found.add(best.i)
+    const vote=languageVote(v)
+    if(best.i>=needs.length||(vote===needs.length&&best.s<.6))continue
+    const strong=best.s>=.44&&best.s-runner.s>=.09
+    const supported=vote===best.i&&best.s>=.35&&best.s-runner.s>=.045&&v.size>=8
+    if(strong||supported)found.add(best.i)
   }
+  if(literacy)found.delete(2)
   return [...found]
 }

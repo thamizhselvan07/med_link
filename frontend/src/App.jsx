@@ -227,6 +227,7 @@ const App = () => {
                                         </PrivateRoute>
                                     }
                                 />
+                                <Route path="/portal" element={<LandingPage />} />
                                 <Route path="/" element={<LandingPage />} />
 
                                 {/* Profile & Settings Routes (Global) */}

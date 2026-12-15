@@ -4,15 +4,21 @@
 
 Relay helps someone ask for support at a hospital desk in English, Tamil or Tanglish. Try **Tanglish**, choose the two suggested requests, then create a bilingual pass. Staff can read it on the same phone or scan it offline on another device. No account required. Use fictional examples only.
 
+### Two-way desk conversation
+
+Choose **Staff message** and tap **Please wait here**. Read the English and Tamil pair together. Choose **Patient reply**, type a fictional request or tap a support option, then play it with an installed voice. Speech input requires a compatible browser and installed offline pack. Eight staff phrases have built-in translations. Other captions stay in their original language.
+
+**Urgent help** shows a full-screen request for nearby assistance. It places no call. The phrase detector can miss urgent messages and cannot evaluate urgency. Never rely on it for emergencies. Saved passes expire in this tab after 15 minutes. Clear them before sharing a phone. Copied codes remain readable.
+
 ### Communicate without typing
 
-Open the [homepage](https://med-link-ten.vercel.app/) and choose a message under **Quick communication**. Show the large bilingual text or play a phrase with an installed local voice. For offline use open [Relay](https://med-link-ten.vercel.app/relay/), wait for **Ready offline**, then select **Talk board**. Camera and audio are optional.
+Open the [homepage](https://med-link-ten.vercel.app/) and choose **Talk board**. Show the large bilingual text or play a phrase with an installed local voice. For offline use open [Relay](https://med-link-ten.vercel.app/relay/), wait for **Ready offline**, then select **Talk board**. Camera and audio are optional.
 
 **Release scope** — This is a public prototype for fictional scenarios. The portal uses shared demo identities. Keep personal details and patient records out of it. See the [evaluation and deployment limits](RELAY.md#evaluation-and-release-limits).
 
 ## Existing MED+ queue simulator
 
-[Open MED+](https://med-link-ten.vercel.app/) · [Choose a role](https://med-link-ten.vercel.app/login) · [Try intake](https://med-link-ten.vercel.app/patient/start) · [API readiness](https://med-link-api-production.up.railway.app/health)
+[Open MED+](https://med-link-ten.vercel.app/portal) · [Choose a role](https://med-link-ten.vercel.app/login) · [Try intake](https://med-link-ten.vercel.app/patient/start) · [API readiness](https://med-link-api-production.up.railway.app/health)
 
 Follow one fictional hospital visit from check-in to a nurse recording measurements, a doctor accepting an appointment and a patient viewing the result. Change roles in the same browser to see how each action updates the queue and schedule.
 
@@ -27,7 +33,7 @@ Follow one fictional hospital visit from check-in to a nurse recording measureme
 
 ### Demo access
 
-Open **Portal** on the home page, choose a role and open the portal. The browser fills the public demo identity. For doctor access, select the matching doctor from the dropdown. Anyone can switch demo roles. Never use real patient data.
+Open [the role picker](https://med-link-ten.vercel.app/login), choose a role and open the portal. The browser fills the public demo identity. For doctor access, select the matching doctor from the dropdown. Anyone can switch demo roles. Never use real patient data.
 
 | Role | Main tasks |
 | --- | --- |

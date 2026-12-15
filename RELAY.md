@@ -6,68 +6,54 @@
 
 At a noisy hospital desk, how do you ask for a Tamil interpreter if you cannot make yourself understood? MedHub+ Relay turns a phone into a bilingual support card. Type in Tamil, English or Tanglish, or tap a picture and label. A small on-device classifier suggests support options. You decide what to share. A second phone can read your choices by camera, even in airplane mode after setup. Staff confirm each request and show the acknowledgement in your language. The same exchange works on one shared phone. The first pilot will measure how often both people understand the same request on the first attempt.
 
-## A 75-second demo
+## One-phone walkthrough
 
-Before the pitch, open both links on separate phones in Chrome, wait for **Ready offline**, and allow the staff camera when prompted. Add Relay to the home screen if offered. Keep both tabs available. Use fictional scenarios throughout.
-
-| Time | Show | Say |
-| --- | --- | --- |
-| 0–10 s | Switch both devices to airplane mode and reload Relay. | “Imagine I need help at reception, and we don't share a language.” |
-| 10–25 s | Tap **Tanglish**. Point out the local processing time and the empty selection. | “I can write the way I speak. Nothing gets selected on my behalf.” |
-| 25–40 s | Choose Tamil interpreter and wheelchair. Create the pass. | “I decide which requests leave this screen. The code leaves out my sentence.” |
-| 40–55 s | Scan the pass with Relay on the second phone. If glare interferes, enter the five digits. | “There's no network lookup. The code carries the choices.” |
-| 55–75 s | Confirm each line, show the acknowledgement, then clear. | “We can check we understood each other before the visit begins.” |
-
-**One phone** — Choose **Hand phone to staff** instead of scanning. Try another run using only manual buttons and the Tamil interface. Acknowledgement records no booking and sends no notification.
+1. Open Relay and wait for **Ready offline**. Turn on airplane mode and reload. Use fictional examples.
+2. Choose **Staff message**. Tap **Please take a seat** or say it on a compatible device. Verify the Tamil caption together. Unlisted phrases show the original transcript only.
+3. Choose **Patient reply**. Enter “I can’t read, please fill it for me”. Select **Suggest support**, review the response, then play it using an installed English or Tamil voice. Select **Form assistance** and create a pass.
+4. Reload to recover the pass, hand the phone to staff, review the request and clear it. On a second device, use **Staff scanner** or the five digits.
+5. In a separate fictional exercise, enter “nenju romba valikudhu, moochu vida mudiyala”. The warning interrupts matching. The phone can vibrate where supported. **No one is contacted.**
 
 ## How it works
 
-1. The [classifier](frontend/relay/model.mjs) builds weighted character trigrams and four-grams from 175 authored synthetic examples, including unrelated phrases. For each clause it compares a TF-IDF vector with local examples using cosine similarity. A background class, negation filter, minimum score and winning margin allow abstention. The UI displays measured matching time for that run.
-2. The patient can ignore all suggestions and choose any of six requests directly. Creating the pass clears the text input. The [encoder](frontend/relay/pass.mjs) packs six flags and the display language into a versioned five-digit number with a check digit. The QR contains only MH: followed by that number.
-3. The [scanner](frontend/relay/Scanner.jsx) decodes camera frames locally with jsQR. Staff see both languages. Confirmation happens on the device in front of them. No server reconciliation occurs.
-4. A service worker caches application assets for offline Relay use. The original portal still requires connectivity for its API. Browser storage eviction can require a fresh online visit.
+- [Fixed escalation rules](frontend/relay/guard.mjs) run before suggestions. They deliberately favour caution and can trigger on negated phrases. The always-visible help control on the main card provides manual access. No clinician has validated coverage.
+- [On-device classifier](frontend/relay/model.mjs) uses 175 synthetic examples across six support intents and a background group. Smoothed character language models complement TF-IDF nearest examples. Explicit cues handle literacy, hearing and common negations. The only outputs are known support IDs or abstention. Patient confirmation is required.
+- [Conversation](frontend/relay/Conversation.jsx) uses browser recognition only after checking on-device availability. It requests en-US or ta-IN, requires a local pack and never falls back to a cloud recognizer. A fixed table covers eight staff phrases. No general translation or medical interpretation is provided. Local voices read predefined requests. Review transcripts and use manual buttons for unsupported devices.
+- [Pass storage](frontend/relay/session.mjs) stores a code and expiry only in session storage. Switching modes or clearing removes the current pass. Expiry clears an active tab or rejects stale data when reopened. A code is a reusable representation of choices and language. It contains no identity or typed message. A checksum detects typing mistakes. Anyone who sees the code can decode it after local deletion.
+- [Camera](frontend/relay/Scanner.jsx) processes frames with jsQR locally. Declining camera access leaves numeric entry available. The service worker caches the Relay UI after first load. Browser keyboards, device logs and screenshots remain outside app control.
 
-**Privacy boundaries** — Anyone who sees a code can decode or reuse it. Equal choices produce equal codes. The checksum catches typing errors and supplies no authentication. Relay does not save typed text or camera frames to application storage or send them to a server. Device keyboards, screenshots and hosting access logs are outside that guarantee. Avoid identifying or clinical details. This prototype provides communication support only. It cannot assess symptoms, dispatch services or guarantee assistance.
+## Evaluation and release limits
 
-## Reproduce the checks
-
-From the repository root with Node 22 or 24 and npm, run
+Run from the repository root with Node 22 and npm.
 
 ```sh
 cd frontend
 npm install
 npm test
-node relay/benchmark.mjs
+node relay/desk200.mjs --details
 npm run build
 npm run preview
 ```
 
-Open /relay/ on localhost. Use HTTPS on a physical phone for service workers and camera access.
+The seven examples from the December review now have regression coverage. The [200-phrase exercise](frontend/relay/desk200.mjs) contains 25 authored cases per category. It uses exact label matching and includes one request per example or a control. It does not measure speech recognition, translation or clinical outcomes.
 
-| Development check | Result |
-| --- | --- |
-| Short synthetic requests | 6/6 English, 6/6 Tamil, 6/6 Tanglish exact selection sets |
-| Harder synthetic cases, including negations and multiple requests | 20/20 after tuning, previously 18/20. Additional regression checks cover 40 mixed phrases and 32 paraphrases and controls. |
-| QR and numeric round trips | 126/126 nonempty request and language combinations, all 5,670 single-digit substitutions rejected |
-| Local Chromium | Offline reload, simulated camera, invalid and valid codes, same-phone handoff, and layout checks from 320 to 1440 CSS pixels |
-
-## Evaluation and release limits
-
-The development sets above informed tuning. The [additional 32 prompts](frontend/relay/benchmark.mjs) were written after freezing the new model, then run against both versions. A match requires exactly the intended set, including an empty set when no request was made.
-
-| Synthetic group | [Earlier classifier](https://github.com/thamizhselvan07/med_link/blob/94c1ae70afb1558842bfeb49982cb81c86c6349b/frontend/relay/model.mjs) | Current |
+| Group | First run | After tuning on these examples |
 | --- | --- | --- |
-| English | 7/8 | 7/8 |
-| Tamil | 6/8 | 7/8 |
-| Tanglish | 6/8 | 8/8 |
-| Unrelated or declined support | 5/8 | 5/8 |
-| Overall | 24/32 | 27/32 |
+| Interpreter | 21/25 | 25/25 |
+| Mobility | 23/25 | 25/25 |
+| Written instructions | 21/25 | 25/25 |
+| Directions | 19/25 | 25/25 |
+| Forms | 17/25 | 25/25 |
+| Companion | 20/25 | 25/25 |
+| Urgent alert | 24/25 | 25/25 |
+| Other | 22/25 | 25/25 |
+| Total | 167/200 | 200/200 |
 
-The new model missed two requests for directions. It incorrectly suggested support for a registration-hours question, a family visit and a completed form. Suggestions always require manual selection. This small synthetic check has no independent human labels. These results cannot estimate performance with real patients. Physical Android and iQOO testing, independent Tamil review and accessibility testing with users remain open.
+The first run missed “மூச்சு வரவில்லை”. This case is now a regression test. The second column of results measures fit to known examples. No independent accuracy estimate is available. Earlier synthetic benchmarks have also informed tuning. Real device speech, independent Tamil review, clinician review and testing with volunteers are outstanding.
 
 ### Communication board
 
-The home page and Relay share ten bilingual message cards. Four short responses let patients confirm, disagree, request repetition or pause. Six cards cover the support options. An installed local voice can read the fixed messages. Free text is never passed to speech synthesis. Without a local voice, show the large text. Hiding the page closes the message and stops playback.
+The legacy portal and Relay share ten bilingual message cards. Four short responses let patients confirm, disagree, request repetition or pause. Six cards cover the support options. An installed local voice can read the fixed messages. Free text is never passed to speech synthesis. Without a local voice, show the large text. Hiding the page closes the message and stops playback.
 
 ### Design references
 
