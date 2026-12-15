@@ -11,6 +11,9 @@ import { useAuth } from '../../contexts/AuthContext';
 
 const Appointments = () => {
     const { user } = useAuth();
+    const [search,setSearch]=useState('')
+    const [sort,setSort]=useState('Date (Newest)')
+    const [failed,setFailed]=useState(false)
     const [appointments, setAppointments] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -21,7 +24,7 @@ const Appointments = () => {
                 const res = await axios.get('/appointments');
                 if (res.data.success) {
                     const mapped = res.data.appointments.map(a => ({
-                        doctor: a.doctor_name,
+                        time: Date.parse(a.slot_time), doctor: a.doctor_name,
                         dept: a.doctor_dept || 'General',
                         type: 'Consultation',
                         last_visit: 'New',
@@ -32,7 +35,7 @@ const Appointments = () => {
                     setAppointments(mapped);
                 }
             } catch (err) {
-                console.error(err);
+                setFailed(true);
             } finally {
                 setLoading(false);
             }
@@ -40,6 +43,10 @@ const Appointments = () => {
         fetchAppointments();
     }, []);
 
+    if(loading||failed) return <PatientLayout>{failed?'Appointments unavailable. Please retry.':'Loading visits…'}</PatientLayout>
+    const visible=appointments.filter(a=>(a.doctor+' '+a.dept).toLowerCase().includes(search.toLowerCase()))
+        .sort((a,b)=>sort==='Doctor Name'?a.doctor.localeCompare(b.doctor):sort==='Date (Oldest)'?a.time-b.time:b.time-a.time)
+    const next=appointments.filter(a=>a.status==='Booked' && a.time>Date.now()).sort((a,b)=>a.time-b.time)[0]
     return (
         <PatientLayout>
             <div className="space-y-10 animate-slide-up">
@@ -49,9 +56,6 @@ const Appointments = () => {
                         <p className="text-slate-500 font-medium">Manage your consultations and medical visits.</p>
                     </div>
                     <div className="flex gap-3">
-                        <button className="bg-white px-6 py-4 rounded-2xl border border-slate-100 flex items-center gap-3 font-bold text-slate-600 hover:bg-slate-50 transition-all">
-                            <Filter size={18} /> Filters
-                        </button>
                         <PrimaryButton icon={Plus} onClick={()=>location.assign('/patient/portal/doctors')}>Book New Appointment</PrimaryButton>
                     </div>
                 </div>
@@ -90,7 +94,7 @@ const Appointments = () => {
                         </div>
                         <div>
                             <p className="text-[10px] font-black text-blue-100 uppercase tracking-widest mb-1">Next Visit</p>
-                            <p className="text-xl font-black">{appointments.find(a=>a.status==='Booked')?.next_visit || '—'}</p>
+                            <p className="text-xl font-black">{next?.next_visit || '—'}</p>
                         </div>
                     </div>
                 </div>
@@ -100,13 +104,13 @@ const Appointments = () => {
                         <Search className="text-slate-300" size={20} />
                         <input
                             type="text"
-                            placeholder="Search by doctor or department..."
+                            value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by doctor or department..."
                             className="bg-transparent border-none outline-none font-bold text-slate-900 w-full placeholder:text-slate-300"
                         />
                     </div>
                     <div className="flex items-center gap-4 px-4 py-2">
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sort By:</span>
-                        <select className="bg-transparent border-none outline-none font-bold text-slate-900 text-sm cursor-pointer">
+                        <select value={sort} onChange={e=>setSort(e.target.value)} className="bg-transparent border-none outline-none font-bold text-slate-900 text-sm cursor-pointer">
                             <option>Date (Newest)</option>
                             <option>Date (Oldest)</option>
                             <option>Doctor Name</option>
@@ -116,7 +120,7 @@ const Appointments = () => {
 
                 <ModernTable
                     headers={['Assigned Doctor', 'Specialization', 'Visit Type', 'Last Checkup', 'Next Appointment', 'Status']}
-                    data={appointments}
+                    data={visible}
                     renderRow={(apt) => (
                         <>
                             <td className="px-6 py-6">
@@ -152,10 +156,10 @@ const Appointments = () => {
                     </div>
                     <div className="max-w-md">
                         <h3 className="text-2xl font-black text-slate-900 mb-2 tracking-tight">Need to see a specialist?</h3>
-                        <p className="text-slate-500 font-medium">Our AI can help match you with the right doctor based on your triage history and symptoms.</p>
+                        <p className="text-slate-500 font-medium">Browse the demo roster and select a time to request an appointment.</p>
                     </div>
                     <button onClick={()=>location.assign('/patient/portal/doctors')} className="bg-blue-600 text-white px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-blue-700 transition-all shadow-xl shadow-blue-200">
-                        Match Me with a Doctor
+                        Browse doctors
                     </button>
                 </div>
             </div>

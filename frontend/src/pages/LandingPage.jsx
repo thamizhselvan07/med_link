@@ -35,7 +35,7 @@ const LandingPage = () => {
                         <div className="bg-blue-600 p-2.5 rounded-xl text-white shadow-lg shadow-blue-200">
                             <Activity size={20} strokeWidth={3} />
                         </div>
-                        <span className="text-xl font-black tracking-tight text-slate-900">MedHub+</span>
+                        <span className="text-xl font-black tracking-tight text-slate-900">MED+</span>
                     </div>
 
                     {/* Right Actions */}
@@ -74,24 +74,24 @@ const LandingPage = () => {
                     <div className="space-y-8 animate-slide-up">
                         <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 border border-blue-100 text-blue-700 rounded-full text-[10px] font-black uppercase tracking-widest">
                             <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-                            Live System v2.0
+                            Interactive demo · v2.0
                         </div>
 
                         <h1 className="text-5xl md:text-6xl font-black tracking-tight leading-[1.1] text-slate-900">
                             Welcome to <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">MedHub+</span>
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">MED+</span>
                         </h1>
 
                         <div className="space-y-6">
                             <p className="text-lg text-slate-500 font-medium leading-relaxed max-w-lg">
-                                AI-powered triage, instant doctor appointments & emergency support. Experience the future of clinical care management.
+                                Follow a fictional hospital visit from check-in to a confirmed appointment. Switch roles to see the same records from the patient and staff perspectives.
                             </p>
 
                             <div className="flex flex-wrap gap-2">
                                 {[
-                                    { icon: Activity, text: "AI Risk Scoring" },
+                                    { icon: Activity, text: "Queue simulation" },
                                     { icon: Calendar, text: "Doctor Booking" },
-                                    { icon: HeartPulse, text: "Emergency SOS" }
+                                    { icon: HeartPulse, text: "Visit history" }
                                 ].map((pill, idx) => (
                                     <div key={idx} className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-lg shadow-sm text-xs font-bold text-slate-600">
                                         <pill.icon size={12} className="text-blue-500" />
@@ -117,7 +117,7 @@ const LandingPage = () => {
                         </div>
 
                         <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
-                            <span className="flex items-center gap-1"><ShieldAlert size={12} /> Secure HIPAA</span>
+                            <span className="flex items-center gap-1"><ShieldAlert size={12} /> Synthetic data</span>
                             <span className="flex items-center gap-1"><Lock size={12} /> Role-Based</span>
                             <span className="flex items-center gap-1"><Globe size={12} /> Multilingual</span>
                         </div>
@@ -267,7 +267,7 @@ const LandingPage = () => {
                             </div>
                             <h3 className="text-xl font-bold text-slate-900 mb-2">Admin</h3>
                             <p className="text-sm text-slate-500 font-medium leading-relaxed mb-6">
-                                System configuration, user management, and hospital analytics.
+                                Review active visits, intake counts and queue activity.
                             </p>
                             <span className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-600 group-hover:gap-3 transition-all">
                                 Continue <ArrowRight size={14} />
@@ -282,9 +282,9 @@ const LandingPage = () => {
                 <div className="max-w-5xl mx-auto">
                     <div className="grid md:grid-cols-3 gap-8">
                         {[
-                            { icon: ShieldAlert, title: "Real-time Triage", desc: "Automatic priority queueing based on AI risk analysis." },
-                            { icon: Calendar, title: "Smart Scheduling", desc: "Instant booking with availability tracking and reminders." },
-                            { icon: Globe, title: "Multilingual", desc: "Full support for 6+ languages for better accessibility." }
+                            { icon: ShieldAlert, title: "Triage queue", desc: "Explore rule-based sorting and manual review flags." },
+                            { icon: Calendar, title: "Smart Scheduling", desc: "Reserve a slot and follow the doctor’s response." },
+                            { icon: Globe, title: "Multilingual", desc: "Choose from six interface languages. Some labels remain in English." }
                         ].map((feat, i) => (
                             <div key={i} className="flex items-start gap-4 p-4 rounded-2xl hover:bg-white hover:shadow-lg transition-all border border-transparent hover:border-slate-100 cursor-default">
                                 <div className="bg-blue-50 text-blue-600 p-3 rounded-xl shrink-0">
@@ -307,17 +307,16 @@ const LandingPage = () => {
                         <div className="bg-slate-900 p-1.5 rounded-lg text-white">
                             <Activity size={14} />
                         </div>
-                        <span className="tracking-tight">MedHub+</span>
+                        <span className="tracking-tight">MED+</span>
                     </div>
 
                     <div className="flex items-center gap-8 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
-                        <a href="#" className="hover:text-slate-900 transition-colors">Privacy</a>
-                        <a href="#" className="hover:text-slate-900 transition-colors">Terms</a>
-                        <a href="#" className="hover:text-slate-900 transition-colors">Support</a>
+                        <a href="https://github.com/thamizhselvan07/med_link#readme" className="hover:text-slate-900">Demo guide</a>
+                        <a href="/patient/start" className="hover:text-slate-900">Intake</a>
                     </div>
 
                     <div className="text-[10px] text-slate-400 font-medium">
-                        © 2026 MedHub+. All rights reserved.
+                        © 2026 MED+. All rights reserved.
                     </div>
                 </div>
             </footer>

@@ -81,7 +81,7 @@ const PatientDashboard = () => {
                             </p>
                         </div>
                         <Link to="/patient/portal/ai-risk" className="relative z-10 ml-auto bg-white text-slate-900 px-6 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-blue-50 transition-all whitespace-nowrap">
-                            {t('view_full_data')}
+                            View scoring details
                         </Link>
                     </div>
                 )}
@@ -89,8 +89,8 @@ const PatientDashboard = () => {
                 {/* Top Welcome Card */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                     <div>
-                        <h1 className="text-4xl font-black text-slate-900 tracking-tight">{t('welcome_hospital')}, {user?.username}</h1>
-                        <p className="text-slate-500 font-medium mt-1">Hospital ID: #VT-{patientData?.id?.toString().padStart(4, '0') || '0021'}</p>
+                        <h1 className="text-4xl font-black text-slate-900 tracking-tight">{t('welcome_hospital')}, {patientData.name}</h1>
+                        <p className="text-slate-500 font-medium mt-1">Hospital ID: #{patientData.id}</p>
                     </div>
                     <div className="flex items-center gap-3 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm">
                         <div className="text-right px-2">
@@ -99,7 +99,7 @@ const PatientDashboard = () => {
                         </div>
                         <div className="h-10 w-px bg-slate-100"></div>
                         <div className="px-2">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{t('next')} Checkup</p>
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Registered</p>
                             <p className="text-sm font-bold text-slate-900">{new Date(patientData?.created_at).toLocaleDateString()}</p>
                         </div>
                     </div>
@@ -117,7 +117,7 @@ const PatientDashboard = () => {
                             <div className="flex items-center justify-between mb-10">
                                 <div>
                                     <h3 className="text-2xl font-black text-slate-900 tracking-tight">{t('todayHealth') || t('vitals')}</h3>
-                                    <p className="text-slate-400 text-sm font-bold">{t('risk_calc')}</p>
+                                    <p className="text-slate-400 text-sm font-bold">Demo score based on recorded measurements and symptom flags.</p>
                                 </div>
                                 <span className={`px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg ${riskLevel.toLowerCase() === 'critical' || riskLevel.toLowerCase() === 'emergency' ? 'bg-red-600 text-white shadow-red-100' :
                                     riskLevel.toLowerCase() === 'high' ? 'bg-orange-500 text-white shadow-orange-100' :
@@ -168,7 +168,7 @@ const PatientDashboard = () => {
                                 <ShieldCheck size={100} />
                             </div>
                             <h4 className="text-lg font-black mb-6 flex items-center gap-2 relative z-10">
-                                <ShieldCheck size={20} /> {t('protected_ai')}
+                                <ShieldCheck size={20} /> Queue review
                             </h4>
                             <div className="space-y-4 relative z-10">
                                 <div className="p-4 bg-white/10 rounded-2xl border border-white/10">
@@ -176,7 +176,7 @@ const PatientDashboard = () => {
                                     <p className="font-black">{'Staff review required'}</p>
                                 </div>
                                 <div className="p-4 bg-white/10 rounded-2xl border border-white/10">
-                                    <p className="text-[10px] font-black uppercase text-blue-200 tracking-widest mb-1">{t('ai_insight')}</p>
+                                    <p className="text-[10px] font-black uppercase text-blue-200 tracking-widest mb-1">Review note</p>
                                     <p className="font-bold text-sm italic">"{aiReport?.doctor_alert || 'Awaiting review'}"</p>
                                 </div>
                             </div>

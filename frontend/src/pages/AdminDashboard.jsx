@@ -128,18 +128,18 @@ const AdminDashboard = () => {
                         data={recentPatients}
                         renderRow={(p) => (
                             <>
-                                <td className="px-6 py-5 font-black text-slate-400 text-xs">#VT-{p.id.toString().padStart(4, '0')}</td>
+                                <td className="px-6 py-5 font-black text-slate-400 text-xs">#{p.id}</td>
                                 <td className="px-6 py-5 font-bold text-slate-800">{p.name}</td>
                                 <td className="px-6 py-5"><StatusBadge status={p.risk_level || (p.triage_category === 'red' ? 'emergency' : p.triage_category === 'yellow' ? 'waiting' : 'discharged')} /></td>
                                 <td className="px-6 py-5">
                                     <div className="flex items-center gap-2">
                                         <div className="flex-1 bg-slate-100 h-2 rounded-full min-w-[60px] max-w-[100px] overflow-hidden">
-                                            <div className={`h-full ${p.priority_score > 70 ? 'bg-red-500' : p.priority_score > 40 ? 'bg-yellow-500' : 'bg-green-500'}`} style={{ width: `${p.priority_score}%` }}></div>
+                                            <div className={`h-full ${p.priority_score > 70 ? 'bg-red-500' : p.priority_score > 40 ? 'bg-yellow-500' : 'bg-green-500'}`} style={{ width: `${p.priority_score ?? 0}%` }}></div>
                                         </div>
-                                        <span className="font-black text-slate-400 text-[10px]">{p.priority_score}</span>
+                                        <span className="font-black text-slate-400 text-[10px]">{p.priority_score ?? 'Pending'}</span>
                                     </div>
                                 </td>
-                                <td className="px-6 py-5 font-bold text-slate-500 text-sm">{p.doctor || t('general_physician')}</td>
+                                <td className="px-6 py-5 font-bold text-slate-500 text-sm">{p.doctor_assigned || 'Pending'}</td>
                                 <td className="px-6 py-5 text-slate-400 font-medium text-xs font-mono">{new Date(p.created_at).toLocaleTimeString()}</td>
                             </>
                         )}
