@@ -79,7 +79,7 @@ const TriageQueuePage = () => {
     };
 
     const handleAssignToMe = async (patient) => {
-        const doctorId = localStorage.getItem('doctor_id') || user?.name || 'D1';
+        const doctorId = localStorage.getItem('doctor_id') || 'D1';
 
         try {
             const res = await axios.post(`${import.meta.env.VITE_API_URL}/api/triage/assign`, {
