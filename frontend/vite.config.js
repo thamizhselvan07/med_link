@@ -16,7 +16,6 @@ export default defineConfig(({mode}) => {
             workbox: {
                 navigateFallback: null,
                 globPatterns: ['assets/**/*.{js,css,woff2}'],
-                importScripts: ['/refresh-login.js'],
                 cleanupOutdatedCaches: true
             },
             manifest: {
