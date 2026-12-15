@@ -17,7 +17,7 @@ const PrivateRoute = ({ children, roles }) => {
         if (user.role === 'doctor') return <Navigate to="/doctor" replace />;
         if (user.role === 'nurse') return <Navigate to="/nurse" replace />;
         if (user.role === 'patient') return <Navigate to="/patient/portal" replace />;
-        return <Navigate to="/kiosk" replace />;
+        return <Navigate to="/reception" replace />;
     }
 
     return children;

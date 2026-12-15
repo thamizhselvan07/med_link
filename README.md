@@ -8,24 +8,32 @@ Follow one fictional hospital visit from check-in to a nurse recording measureme
 
 ## Try it in three minutes
 
-1. Open the [patient login](https://med-link-ten.vercel.app/login?role=patient). Choose **Patient** and submit the filled demo credentials. Open **Doctors**, select a future time on the hour or half hour and request Dr. Priya Sharma.
+1. Open the [patient login](https://med-link-ten.vercel.app/login?role=patient). Choose **Patient** and click **Access Hospital Portal**. Open **Doctors**, pick a date and an available time in IST and request Dr. Priya Sharma.
 2. Sign out. Choose [Doctor](https://med-link-ten.vercel.app/login?role=doctor) in the **same browser**. Open [Appointments](https://med-link-ten.vercel.app/doctor/appointments) and accept the request for Asha Demo. Check the schedule for that day.
 3. Switch back to Patient. Check **Appointments** and **Notifications** for the confirmation. A second request for the same slot should be rejected.
 4. For a separate walk-in visit, use [Intake](https://med-link-ten.vercel.app/patient/start). Try a fictional name, age and symptom. Skip measurements to see how incomplete records are handled. Save the token, then sign in as Nurse to find that visit in the queue.
 
 ### Demo access
 
-| Role | Username | Password | What to try |
-| --- | --- | --- | --- |
-| Patient | `patient` | `patient123` | Asha Demo's visits, reports and booking requests |
-| Doctor | `doctor` | `doctor123` | Dr. Priya Sharma's requests, schedule and reports |
-| Nurse | `nurse` | `nurse123` | Record measurements and inspect queue order |
-| Reception | `receptionist` | `receptionist123` | Register a fictional walk-in |
-| Administrator | `admin` | `admin123` | Review intake counts and active visits |
+Choose a role on the home page and open the portal. The browser fills the public demo identity. For doctor access, select the matching doctor from the dropdown. Anyone can switch demo roles. Never use real patient data.
 
-For other doctors, select Doctor and enter `doctor2`, `doctor3`, `doctor4` or `doctor6` for Arjun, Sanjay, Kavya or Anjali respectively. Append `123` to the username for the password.
+| Role | Main tasks |
+| --- | --- |
+| Patient | Search specialties, book available times, reschedule, cancel, export a confirmed appointment to a calendar and review visit history |
+| Doctor | Confirm or decline requests, take a visit, add a simulation note and close the visit |
+| Nurse | Filter the queue, record measurements and assign a doctor |
+| Reception | Register a walk-in and issue a queue token |
+| Administrator | Check active visits, intake statistics and recent workspace actions |
+
+**Visit rules** — The demo offers 30-minute slots from 09:00 to 17:00 India time within 90 days. Pending requests hold a time. Moving a visit requests approval again. Cancelling frees the slot. Calendar exports are static snapshots. Remove or update a previously imported event manually after a change.
+
+**Browser updates** — The current entry page shows five roles, including Reception. If a four-role login screen appears, use a hard refresh or open the link in a private window. A private window has its own workspace.
 
 A new browser workspace starts with **6 fictional patients, 5 doctors, 3 appointments and 1 report**. The appointments cover pending, booked and completed states. The patient login always opens P001. A kiosk token tracks a separate visit. Use a private window for an independent demo.
+
+## Design references
+
+The workflow draws on [MyChart visit summaries](https://www.mychart.org/Features), [NHS appointment management](https://www.nhs.uk/nhs-app/help/appointments/hospital-and-other-appointments/) and [Apollo 24|7 specialty listings](https://www.apollo247.com/hospital/apollo-first-med-hospitals-p-h-road-in-chennai-98943c10-32b4-4d25-8282-da0c2afc73ab). MED+ is an independent simulation.
 
 ## Architecture
 
@@ -85,7 +93,7 @@ Open [localhost:5173](http://localhost:5173). Check [localhost:5000/health](http
 | Vercel | `frontend` | `npm run build` | `dist` |
 | Railway | `backend` | Node 22 image, verified source archive | `node server.js` |
 
-Vercel builds from `main`. The Railway service runs [backend revision 092d6c1](https://github.com/thamizhselvan07/med_link/tree/092d6c15e6c2927b3bc66a39df782ba660a54e6c/backend) from a pinned GitHub source archive. It checks SHA-256 before starting. To release backend changes, update both the archive commit and checksum in the Railway start command or connect the repository directly. Frontend pushes alone do not update the API.
+Vercel builds from `main`. The Railway service runs [backend revision 3c870ec](https://github.com/thamizhselvan07/med_link/tree/3c870ecbfec3685ce751fd235d3717b5b9691665/backend) from a pinned GitHub source archive. It checks SHA-256 before starting. To release backend changes, update both the archive commit and checksum in the Railway start command or connect the repository directly. Frontend pushes alone do not update the API.
 
 SQLite runs on the `medlink-db` volume mounted at `/data` with one API instance. The deployment uses the Railway trial allowance and may sleep while idle. The first request can take longer. The old Render deployment is outside this release.
 

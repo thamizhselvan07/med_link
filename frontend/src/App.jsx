@@ -1,3 +1,5 @@
+import WorkspaceTools from './pages/WorkspaceTools';
+import VisitBoard from './pages/VisitBoard';
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
@@ -12,29 +14,19 @@ import PatientResult from './pages/patient/ResultScreen';
 import PatientWaiting from './pages/patient/WaitingScreen';
 import Login from './pages/Login';
 import AdminDashboard from './pages/AdminDashboard';
-import NurseDashboard from './pages/NurseDashboard';
 import DoctorDashboard from './pages/DoctorDashboard';
 import DoctorAppointments from './pages/DoctorAppointments';
 import DoctorSchedule from './pages/DoctorSchedule';
 import DoctorReports from './pages/DoctorReports';
 import ReceptionDashboard from './pages/ReceptionDashboard';
-import ReportsDashboard from './pages/ReportsDashboard';
-import PatientList from './pages/PatientList';
 import PatientDashboard from './pages/patient/PatientDashboard';
 import HealthAnalytics from './pages/patient/HealthAnalytics';
 import MedicalHistory from './pages/patient/MedicalHistory';
 import MedicalReports from './pages/patient/MedicalReports';
-import ProfilePage from './pages/patient/ProfilePage';
 import EmergencyPage from './pages/patient/EmergencyPage';
 import Appointments from './pages/patient/Appointments';
 import AIRiskAnalysis from './pages/patient/AIRiskAnalysis';
 import DoctorsList from './pages/patient/DoctorsList';
-import Notifications from './pages/patient/Notifications';
-import SettingsPage from './pages/patient/SettingsPage';
-import TriageQueuePage from './pages/TriageQueuePage';
-import UserProfile from './pages/UserProfile';
-import ChangePassword from './pages/ChangePassword';
-import ActivityLog from './pages/ActivityLog';
 import PrivateRoute from './components/PrivateRoute';
 
 const App = () => {
@@ -62,7 +54,7 @@ const App = () => {
                                     path="/nurse"
                                     element={
                                         <PrivateRoute roles={['nurse', 'admin']}>
-                                            <NurseDashboard />
+                                            <VisitBoard />
                                         </PrivateRoute>
                                     }
                                 />
@@ -105,7 +97,7 @@ const App = () => {
                                     path="/admin/patients"
                                     element={
                                         <PrivateRoute roles={['admin']}>
-                                            <PatientList />
+                                            <VisitBoard />
                                         </PrivateRoute>
                                     }
                                 />
@@ -132,7 +124,7 @@ const App = () => {
                                     path="/reports"
                                     element={
                                         <PrivateRoute roles={['doctor', 'admin']}>
-                                            <ReportsDashboard />
+                                            <DoctorReports />
                                         </PrivateRoute>
                                     }
                                 />
@@ -141,7 +133,7 @@ const App = () => {
                                     path="/triage-queue"
                                     element={
                                         <PrivateRoute roles={['nurse', 'doctor', 'admin']}>
-                                            <TriageQueuePage />
+                                            <VisitBoard />
                                         </PrivateRoute>
                                     }
                                 />
@@ -207,7 +199,7 @@ const App = () => {
                                     path="/patient/portal/profile"
                                     element={
                                         <PrivateRoute roles={['patient', 'admin']}>
-                                            <ProfilePage />
+                                            <WorkspaceTools />
                                         </PrivateRoute>
                                     }
                                 />
@@ -215,7 +207,7 @@ const App = () => {
                                     path="/patient/portal/settings"
                                     element={
                                         <PrivateRoute roles={['patient', 'admin']}>
-                                            <SettingsPage />
+                                            <WorkspaceTools />
                                         </PrivateRoute>
                                     }
                                 />
@@ -231,16 +223,17 @@ const App = () => {
                                     path="/patient/portal/notifications"
                                     element={
                                         <PrivateRoute roles={['patient', 'doctor', 'admin']}>
-                                            <Notifications />
+                                            <WorkspaceTools />
                                         </PrivateRoute>
                                     }
                                 />
                                 <Route path="/" element={<LandingPage />} />
 
                                 {/* Profile & Settings Routes (Global) */}
-                                <Route path="/profile" element={<PrivateRoute><UserProfile /></PrivateRoute>} />
-                                <Route path="/change-password" element={<PrivateRoute><ChangePassword /></PrivateRoute>} />
-                                <Route path="/activity" element={<PrivateRoute><ActivityLog /></PrivateRoute>} />
+                                <Route path="/profile" element={<PrivateRoute><WorkspaceTools /></PrivateRoute>} />
+                                <Route path="/change-password" element={<PrivateRoute><WorkspaceTools /></PrivateRoute>} />
+                                <Route path="/settings" element={<PrivateRoute><WorkspaceTools /></PrivateRoute>} />
+                                <Route path="/activity" element={<PrivateRoute roles={['admin']}><WorkspaceTools /></PrivateRoute>} />
 
                                 {/* Catch all redirect to login */}
                                 <Route path="*" element={<Navigate to="/login" replace />} />

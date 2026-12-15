@@ -19,38 +19,14 @@ const ReviewSummary = () => {
     const handleSubmit = async () => {
         setIsSubmitting(true);
         try {
-            // STEP 1: Translate inputs to English for AI (Step 8)
             let processedData = Object.fromEntries(Object.entries(patientData).filter(([key]) =>
                 ['name','age','gender','symptoms','transcribed_text','selected_symptoms','heart_rate','temperature','spo2','blood_pressure_systolic','blood_pressure_diastolic'].includes(key)||key.startsWith('symptom_')));
-            if (language !== 'en') {
-                processedData.symptoms = await translateText(patientData.symptoms, 'en', language);
-                processedData.transcribed_text = await translateText(patientData.transcribed_text || patientData.symptoms, 'en', language);
-            }
-
-            // STEP 2: Call AI engine
             const res = await axios.post('/analyze-patient', processedData);
             let analysis = res.data;
 
             // Persist backend-generated token/id so Waiting & Result screens show correct value
             if (analysis.patient_id) {
                 updatePatientData({ patient_id: analysis.patient_id });
-            }
-
-            // STEP 3: Translate AI output back to UI language (Step 7)
-            if (language !== 'en' && analysis.ai_analysis) {
-                const report = analysis.ai_analysis;
-                const translatedSummary = await translateText(report.ai_summary, language, 'en');
-                const translatedAlert = await translateText(report.doctor_alert, language, 'en');
-                const translatedActions = await Promise.all(
-                    (report.nurse_actions || []).map(action => translateText(action, language, 'en'))
-                );
-
-                analysis.ai_analysis = {
-                    ...report,
-                    ai_summary: translatedSummary,
-                    doctor_alert: translatedAlert,
-                    nurse_actions: translatedActions
-                };
             }
 
             setAnalysisResult(analysis);
@@ -72,7 +48,7 @@ const ReviewSummary = () => {
                     </div>
                     <h3 className="text-xl font-black text-slate-800 uppercase tracking-tight">{t(titleKey)}</h3>
                 </div>
-                <button onClick={onEdit} className="text-blue-500 hover:text-blue-700 p-2 rounded-full hover:bg-blue-50 transition-all">
+                <button aria-label="Edit intake" onClick={onEdit} className="text-blue-500 hover:text-blue-700 p-2 rounded-full hover:bg-blue-50 transition-all">
                     <Edit3 size={20} />
                 </button>
             </div>
@@ -102,7 +78,7 @@ const ReviewSummary = () => {
                             { labelKey: 'name', value: patientData.name },
                             { labelKey: 'age', value: `${patientData.age} years` },
                             { labelKey: 'gender', value: patientData.gender },
-                            { labelKey: 'phone', value: patientData.phone }
+
                         ]}
                         onEdit={() => navigate('/patient/form')}
                     />
@@ -111,8 +87,8 @@ const ReviewSummary = () => {
                         titleKey="symptoms_vitals"
                         icon={HeartPulse}
                         data={[
-                            { labelKey: 'symptoms', value: patientData.symptoms },
-                            { labelKey: 'pain_level', value: `${patientData.pain_level}/10` },
+                            { labelKey: 'symptoms', value: [patientData.symptoms,...patientData.selected_symptoms].filter(Boolean).join(', ') },
+
                             { labelKey: 'temperature', value: patientData.temperature ? `${patientData.temperature}°C` : null },
                             { labelKey: 'heart_rate', value: patientData.heart_rate ? `${patientData.heart_rate} BPM` : null },
                             { labelKey: 'oxygen', value: patientData.spo2 ? `${patientData.spo2}%` : null },
@@ -121,23 +97,6 @@ const ReviewSummary = () => {
                         onEdit={() => navigate('/patient/form')}
                     />
 
-                    <SummarySection
-                        titleKey="medical_history"
-                        icon={History}
-                        data={[
-                            {
-                                labelKey: 'conditions', value: [
-                                    patientData.diabetes && 'Diabetes',
-                                    patientData.hypertension && 'Hypertension',
-                                    patientData.heart_disease && 'Heart Disease',
-                                    patientData.asthma && 'Asthma'
-                                ].filter(Boolean).join(', ')
-                            },
-                            { labelKey: 'medications', value: patientData.current_medications },
-                            { labelKey: 'history', value: patientData.chronic_disease_history }
-                        ]}
-                        onEdit={() => navigate('/patient/form')}
-                    />
                 </div>
 
                 <div className="flex flex-col gap-6">
@@ -149,7 +108,7 @@ const ReviewSummary = () => {
                         {isSubmitting ? (
                             <>
                                 <Loader2 className="animate-spin" size={32} strokeWidth={3} />
-                                <span className="text-3xl font-black italic tracking-tight">{t('ai_analyzing')}</span>
+                                <span className="text-3xl font-black italic tracking-tight">Saving…</span>
                             </>
                         ) : (
                             <>

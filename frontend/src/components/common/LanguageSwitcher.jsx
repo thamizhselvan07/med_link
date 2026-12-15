@@ -17,7 +17,7 @@ const LanguageSwitcher = () => {
     return (
         <div className="flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100 text-slate-600 font-black text-[10px] uppercase tracking-widest shadow-sm">
             <Globe size={14} className="text-blue-600" />
-            <select
+            <select aria-label="Interface language"
                 value={language}
                 onChange={(e) => changeLanguage(e.target.value)}
                 className="bg-transparent outline-none cursor-pointer appearance-none pr-4"

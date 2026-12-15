@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 const WaitingScreen = () => {
-    const { patientData, analysisResult } = usePatient();
+    const { patientData, analysisResult, resetPatientData } = usePatient();
     const { t } = useLanguage();
     const navigate = useNavigate();
     const [myPosition,setPosition]=useState(null);
@@ -93,7 +93,7 @@ const WaitingScreen = () => {
                             <div>
                                     <p className="text-xs font-black text-slate-500 uppercase tracking-widest">{t('announcements')}</p>
                                     <p className="text-xl font-bold italic text-slate-300">
-                                        "{t('now_calling')} #{currentTurningToken.replace(/^VT-/, '')}"
+                                        "First in queue #{currentTurningToken.replace(/^VT-/, '')}"
                                     </p>
                             </div>
                         </div>
@@ -101,7 +101,7 @@ const WaitingScreen = () => {
                 </div>
 
                 <div className="lg:col-span-4 space-y-6 self-start">
-                    <h3 className="text-xl font-black uppercase tracking-widest text-slate-500 px-4">{t('now_serving')}</h3>
+                    <h3 className="text-xl font-black uppercase tracking-widest text-slate-500 px-4">Queue order</h3>
                     <div className="space-y-4">
                         {queue.slice(0, 4).map((p, i) => (
                             <div key={i} className={`p-6 rounded-3xl border ${i === 0 ? 'bg-blue-600 border-blue-400 text-white shadow-lg' : 'bg-slate-800/50 border-slate-700 text-slate-300'} flex items-center justify-between`}>
@@ -112,7 +112,7 @@ const WaitingScreen = () => {
                                     <p className="font-bold truncate max-w-[120px]">{p.name || t('anonymous')}</p>
                                 </div>
                                 <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${i === 0 ? 'bg-white/20' : 'bg-slate-700'}`}>
-                                    {i === 0 ? t('in_room') : t('next')}
+                                    #{i+1}
                                 </span>
                             </div>
                         ))}
@@ -127,7 +127,7 @@ const WaitingScreen = () => {
                     </div>
 
                     <button
-                        onClick={() => navigate('/patient/start')}
+                        onClick={() => { resetPatientData(); navigate('/patient/start') }}
                         className="w-full bg-slate-800 hover:bg-slate-700 text-slate-400 font-bold py-6 rounded-2xl transition-all flex items-center justify-center gap-2 border border-slate-700/50"
                     >
                         <LogOut size={20} /> {t('leave_waiting')}

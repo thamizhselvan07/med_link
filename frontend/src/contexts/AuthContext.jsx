@@ -34,6 +34,8 @@ export const AuthProvider = ({ children }) => {
             const res = await axios.post('/auth/login', { username, password, role });
             if (res.data.auth) {
                 const {token,auth,...userData} = res.data;
+                localStorage.removeItem('doctor_id');
+                localStorage.removeItem('patient_id');
                 localStorage.setItem('role',userData.role);
                 if(userData.doctor_id) localStorage.setItem('doctor_id',userData.doctor_id);
                 if(userData.role==='patient') localStorage.setItem('patient_id',userData.id);
@@ -45,11 +47,17 @@ export const AuthProvider = ({ children }) => {
             }
             return { success: false, message: res.data.message || "Login failed" };
         } catch (error) {
-            console.error("Login failed", error);
+
             const message = error.response?.data?.message || "Login failed. Please check your connection.";
             return { success: false, message };
         }
     };
+
+    useEffect(()=>{
+        const sync=e=>{ if(e.key==='token') location.replace('/login') }
+        window.addEventListener('storage',sync)
+        return ()=>window.removeEventListener('storage',sync)
+    },[])
 
     const logout = () => {
         axios.post('/auth/logout',{}).catch(()=>{});

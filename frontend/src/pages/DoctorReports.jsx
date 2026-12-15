@@ -4,6 +4,7 @@ import { FileText, Download, Eye, Filter } from 'lucide-react';
 import GlobalLayout from '../layouts/GlobalLayout';
 
 const DoctorReports = () => {
+    const [query,search]=useState('');
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -42,9 +43,7 @@ const DoctorReports = () => {
                         <h1 className="text-3xl font-black text-slate-900 tracking-tight">Reports</h1>
                         <p className="text-slate-500 font-medium">Patient medical reports and test results</p>
                     </div>
-                    <button className="bg-slate-100 text-slate-600 px-4 py-2 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-200 transition-all">
-                        <Filter size={18} /> Filter
-                    </button>
+                    <input className="control max-w-xs" aria-label="Search reports" placeholder="Patient or report" value={query} onChange={e=>search(e.target.value)} />
                 </div>
 
                 {/* Reports List */}
@@ -66,7 +65,7 @@ const DoctorReports = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
-                                    {reports.map((report) => (
+                                    {reports.filter(r=>(r.patient_name+' '+r.type).toLowerCase().includes(query.toLowerCase())).map((report) => (
                                         <tr key={report.id} className="hover:bg-slate-50 transition-colors">
                                             <td className="px-6 py-4">
                                                 <p className="font-bold text-slate-900">{report.patient_name}</p>

@@ -5,7 +5,6 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { ProgressBar, CustomCheckbox, StepTitle } from '../../components/patient/WizardUI';
 import VoiceAssistant from '../../components/patient/VoiceAssistant';
 import { COMMON_SYMPTOMS } from '../../data/symptoms';
-import { COMMON_DISEASES } from '../../data/diseases';
 import {
     User, Calendar, Smartphone, ChevronLeft, ChevronRight,
     Thermometer, Heart, Activity, Droplets, HeartPulse,
@@ -18,12 +17,11 @@ const IntakeForm = () => {
     const navigate = useNavigate();
     const [currentStep, setCurrentStep] = useState(1);
     const [symptomSearch, setSymptomSearch] = useState('');
-    const [diseaseSearch, setDiseaseSearch] = useState('');
-    const totalSteps = 6;
+    const totalSteps = 4;
 
     const nextStep = () => {
         if (currentStep===1 && (!patientData.name.trim() || patientData.age==='' || +patientData.age<0 || +patientData.age>125)) return alert('Enter a demo name and age.')
-        if (currentStep===totalSteps && !patientData.symptoms.trim() && !patientData.transcribed_text && !patientData.selected_symptoms.length) return alert('Add a symptom before submitting.')
+        if (currentStep===3 && !patientData.symptoms.trim() && !patientData.selected_symptoms.length) return alert('Add a symptom before submitting.')
         currentStep < totalSteps ? setCurrentStep(c => c + 1) : navigate('/patient/review')
     };
     const prevStep = () => currentStep > 1 ? setCurrentStep(c => c - 1) : navigate('/patient/start');
@@ -45,7 +43,7 @@ const IntakeForm = () => {
                         <span className="font-black text-slate-900 text-xl">{t('medicare_ai')}</span>
                     </div>
                     <div className="bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-100 font-bold text-slate-500">
-                        {patientData.patient_id}
+                        {currentStep} / {totalSteps}
                     </div>
                 </div>
 
@@ -63,19 +61,12 @@ const IntakeForm = () => {
                                         <label className="text-sm font-black text-slate-400 uppercase tracking-widest pl-2">{t('full_name')}</label>
                                         <div className="relative">
                                             <User className="absolute left-5 top-5 text-slate-400" size={24} />
-                                            <input name="name" value={patientData.name} onChange={handleInputChange} className="w-full text-xl p-5 pl-14 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold" placeholder="e.g. John Doe" />
-                                        </div>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-black text-slate-400 uppercase tracking-widest pl-2">{t('phone_number')}</label>
-                                        <div className="relative">
-                                            <Smartphone className="absolute left-5 top-5 text-slate-400" size={24} />
-                                            <input name="phone" value={patientData.phone} onChange={handleInputChange} className="w-full text-xl p-5 pl-14 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold" placeholder="+1 (555) 000-0000" />
+                                            <input aria-label="name" name="name" value={patientData.name} onChange={handleInputChange} className="w-full text-xl p-5 pl-14 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold" placeholder="e.g. John Doe" />
                                         </div>
                                     </div>
                                     <div className="space-y-2">
                                         <label className="text-sm font-black text-slate-400 uppercase tracking-widest pl-2">{t('age')}</label>
-                                        <input name="age" type="number" value={patientData.age} onChange={handleInputChange} className="w-full text-xl p-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold" placeholder="30" />
+                                        <input aria-label="age" name="age" type="number" value={patientData.age} onChange={handleInputChange} className="w-full text-xl p-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold" placeholder="30" />
                                     </div>
                                     <div className="space-y-2">
                                         <label className="text-sm font-black text-slate-400 uppercase tracking-widest pl-2">{t('gender')}</label>
@@ -98,7 +89,7 @@ const IntakeForm = () => {
                                 <VoiceAssistant onTranscript={(txt) => updatePatientData({ symptoms: txt, transcribed_text: txt })} />
                                 <div className="space-y-2 pt-4">
                                     <label className="text-sm font-black text-slate-400 uppercase tracking-widest pl-2">{t('confirm_symptoms')}</label>
-                                    <textarea name="symptoms" value={patientData.symptoms} onChange={handleInputChange} className="w-full text-lg p-6 rounded-3xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-medium min-h-[150px]" placeholder="Summary of symptoms will appear here..." />
+                                    <textarea aria-label="symptoms" name="symptoms" value={patientData.symptoms} onChange={e=>updatePatientData({symptoms:e.target.value,transcribed_text:e.target.value})} className="w-full text-lg p-6 rounded-3xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-medium min-h-[150px]" placeholder="Summary of symptoms will appear here..." />
                                 </div>
                             </div>
                         )}
@@ -156,17 +147,6 @@ const IntakeForm = () => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="pt-8 space-y-6">
-                                    <div className="flex justify-between items-center">
-                                        <label className="text-xl font-black text-slate-800 uppercase tracking-widest">{t('pain_level')}: {patientData.pain_level}/10</label>
-                                    </div>
-                                    <input type="range" min="0" max="10" step="1" value={patientData.pain_level} onChange={(e) => updatePatientData({ pain_level: parseInt(e.target.value) })} className="w-full h-4 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-blue-600" />
-                                    <div className="flex justify-between text-sm font-bold text-slate-400 px-1">
-                                        <span>{t('no_pain')}</span>
-                                        <span>{t('moderate')}</span>
-                                        <span className="text-red-500">{t('unbearable')}</span>
-                                    </div>
-                                </div>
                             </div>
                         )}
 
@@ -179,7 +159,7 @@ const IntakeForm = () => {
                                         <div className="bg-red-100 p-4 rounded-2xl text-red-600"><Thermometer /></div>
                                         <div className="flex-1">
                                             <label className="text-xs font-black text-slate-400 uppercase tracking-widest block mb-1">{t('temperature')} (°C)</label>
-                                            <input name="temperature" type="number" step="0.1" value={patientData.temperature} onChange={handleInputChange} className="w-full text-2xl font-black bg-transparent outline-none" placeholder="36.5" />
+                                            <input aria-label="temperature" name="temperature" type="number" step="0.1" value={patientData.temperature} onChange={handleInputChange} className="w-full text-2xl font-black bg-transparent outline-none" placeholder="36.5" />
                                         </div>
                                     </div>
                                     <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 flex items-center gap-6">
@@ -193,7 +173,7 @@ const IntakeForm = () => {
                                         <div className="bg-green-100 p-4 rounded-2xl text-green-600"><HeartPulse /></div>
                                         <div className="flex-1">
                                             <label className="text-xs font-black text-slate-400 uppercase tracking-widest block mb-1">{t('heart_rate')} (BPM)</label>
-                                            <input name="heart_rate" type="number" value={patientData.heart_rate} onChange={handleInputChange} className="w-full text-2xl font-black bg-transparent outline-none" placeholder="72" />
+                                            <input aria-label="heart rate" name="heart_rate" type="number" value={patientData.heart_rate} onChange={handleInputChange} className="w-full text-2xl font-black bg-transparent outline-none" placeholder="72" />
                                         </div>
                                     </div>
                                     <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 flex items-center gap-6">
@@ -202,9 +182,9 @@ const IntakeForm = () => {
                                             <div className="flex-1">
                                                 <label className="text-xs font-black text-slate-400 uppercase tracking-widest block mb-1">{t('blood_pressure_sys_dia')}</label>
                                                 <div className="flex items-center gap-2">
-                                                    <input name="blood_pressure_systolic" type="number" value={patientData.blood_pressure_systolic} onChange={handleInputChange} className="w-20 text-2xl font-black bg-transparent outline-none text-center" placeholder="120" />
+                                                    <input aria-label="blood pressure systolic" name="blood_pressure_systolic" type="number" value={patientData.blood_pressure_systolic} onChange={handleInputChange} className="w-20 text-2xl font-black bg-transparent outline-none text-center" placeholder="120" />
                                                     <span className="text-2xl text-slate-300">/</span>
-                                                    <input name="blood_pressure_diastolic" type="number" value={patientData.blood_pressure_diastolic} onChange={handleInputChange} className="w-20 text-2xl font-black bg-transparent outline-none text-center" placeholder="80" />
+                                                    <input aria-label="blood pressure diastolic" name="blood_pressure_diastolic" type="number" value={patientData.blood_pressure_diastolic} onChange={handleInputChange} className="w-20 text-2xl font-black bg-transparent outline-none text-center" placeholder="80" />
                                                 </div>
                                             </div>
                                         </div>
@@ -213,102 +193,6 @@ const IntakeForm = () => {
                             </div>
                         )}
 
-                        {/* STEP 5: MEDICAL HISTORY */}
-                        {currentStep === 5 && (
-                            <div className="space-y-8 animate-in fade-in duration-300">
-                                <StepTitle title={t('medical_history_title')} subtitle={t('medical_history_subtitle')} />
-
-                                <div className="space-y-4">
-                                    <input
-                                        type="text"
-                                        value={diseaseSearch}
-                                        onChange={(e) => setDiseaseSearch(e.target.value)}
-                                        className="w-full text-base md:text-lg p-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white outline-none font-medium"
-                                        placeholder="Search medical conditions (e.g. diabetes, asthma, kidney disease)..."
-                                    />
-
-                                    <div className="max-h-64 md:max-h-72 overflow-y-auto pr-1">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                                            {COMMON_DISEASES
-                                                .filter(d => d.toLowerCase().includes(diseaseSearch.toLowerCase()))
-                                                .map(disease => {
-                                                    const key = disease.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-                                                    const isSelected = patientData.medical_history_list?.includes(disease);
-
-                                                    const legacyUpdates = {};
-                                                    if (disease.toLowerCase().startsWith('diabetes')) legacyUpdates.diabetes = isSelected;
-                                                    if (disease.toLowerCase().startsWith('hypertension')) legacyUpdates.hypertension = isSelected;
-                                                    if (disease.toLowerCase().includes('coronary artery disease') || disease.toLowerCase().includes('heart failure') || disease.toLowerCase().includes('heart attack')) legacyUpdates.heart_disease = isSelected;
-                                                    if (disease.toLowerCase().startsWith('asthma')) legacyUpdates.asthma = isSelected;
-                                                    if (disease.toLowerCase().includes('pregnancy')) legacyUpdates.pregnant = isSelected;
-                                                    if (disease.toLowerCase().includes('smoking') || disease.toLowerCase().includes('tobacco')) legacyUpdates.smoker = isSelected;
-
-                                                    return (
-                                                        <CustomCheckbox
-                                                            key={key}
-                                                            label={disease}
-                                                            checked={!!isSelected}
-                                                            onChange={(checked) => {
-                                                                const current = patientData.medical_history_list || [];
-                                                                const next = checked
-                                                                    ? [...current, disease]
-                                                                    : current.filter(d => d !== disease);
-                                                                updatePatientData({
-                                                                    medical_history_list: next,
-                                                                    ...legacyUpdates,
-                                                                });
-                                                            }}
-                                                        />
-                                                    );
-                                                })}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="space-y-6 pt-4">
-                                    <div className="grid md:grid-cols-2 gap-8">
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-black text-slate-400 uppercase tracking-widest pl-2">{t('current_medications')}</label>
-                                            <textarea name="current_medications" value={patientData.current_medications} onChange={handleInputChange} className="w-full p-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 outline-none font-bold" rows="2" />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-black text-slate-400 uppercase tracking-widest pl-2">{t('allergies')}</label>
-                                            <textarea name="allergies" value={patientData.allergies || ''} onChange={handleInputChange} className="w-full p-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 outline-none font-bold" rows="2" placeholder="e.g. Penicillin, Peanuts" />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-black text-slate-400 uppercase tracking-widest pl-2">{t('chronic_history')}</label>
-                                            <textarea name="chronic_disease_history" value={patientData.chronic_disease_history} onChange={handleInputChange} className="w-full p-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 outline-none font-bold" rows="2" />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-black text-slate-400 uppercase tracking-widest pl-2">{t('family_history')}</label>
-                                            <textarea name="family_medical_history" value={patientData.family_medical_history} onChange={handleInputChange} className="w-full p-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 outline-none font-bold" rows="2" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* STEP 6: VISIT & REPORTS */}
-                        {currentStep === 6 && (
-                            <div className="space-y-8 animate-in fade-in duration-300">
-                                <StepTitle title={t('final_details_title')} subtitle={t('final_details_subtitle')} />
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    <div className="space-y-4">
-                                        <label className="text-sm font-black text-slate-400 uppercase tracking-widest">{t('visit_purpose')}</label>
-                                        <select name="visit_type" value={patientData.visit_type} onChange={handleInputChange} className="w-full p-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 text-xl font-black outline-none appearance-none">
-                                            <option value="OPD">{t('opd')}</option>
-                                            <option value="Emergency">{t('emergency')}</option>
-                                            <option value="Follow-up">{t('follow_up')}</option>
-                                        </select>
-                                    </div>
-                                    <div className="space-y-4">
-                                        <label className="text-sm font-black text-slate-400 uppercase tracking-widest">{t('insurance_provider')}</label>
-                                        <input name="insurance_provider" value={patientData.insurance_provider} onChange={handleInputChange} className="w-full p-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 text-xl font-bold outline-none" placeholder="e.g. Aetna, Blue Cross" />
-                                    </div>
-                                </div>
-
-                                <p className="bg-blue-50 text-slate-800 p-6 rounded-2xl">Use a fictional name and sample values. This demo does not upload files, phone numbers or insurance details.</p>
-                            </div>
-                        )}
                     </div>
 
                     {/* FOOTER NAVIGATION */}

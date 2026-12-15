@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './styles.css'
+import './portal.css'
 import axios from 'axios'
 
 const origin = import.meta.env.VITE_API_URL
@@ -25,6 +26,6 @@ axios.interceptors.response.use(r => r, error => {
 ReactDOM.createRoot(document.getElementById('root')).render(
     <>
         <App />
-        <aside className="fixed inset-x-0 bottom-0 bg-slate-950 text-white text-center py-1 text-xs pointer-events-none" style={{zIndex:9999}}>MED+ simulation · Use fictitious data only · No medical advice or emergency dispatch</aside>
+        <aside className="fixed inset-x-0 bottom-0 bg-slate-950 text-white text-center py-1 text-xs pointer-events-none" style={{zIndex:9999}}>MED+ demo · Fictional records only · No medical advice or emergency dispatch</aside>
     </>
 )

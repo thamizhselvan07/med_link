@@ -43,9 +43,9 @@ const DoctorAppointments = () => {
         }
     };
 
-    const handleAccept = async (id) => {
+    const handleAccept = async (id,previous_slot) => {
         try {
-            await axios.post(`${import.meta.env.VITE_API_URL}/api/doctor/requests/accept`, { appointment_id: id });
+            await axios.post(`${import.meta.env.VITE_API_URL}/api/doctor/requests/accept`, { appointment_id: id,previous_slot });
             refreshAll();
             alert("Appointment Confirmed");
         } catch (error) {
@@ -53,10 +53,10 @@ const DoctorAppointments = () => {
         }
     };
 
-    const handleDecline = async (id) => {
+    const handleDecline = async (id,previous_slot) => {
         if (!window.confirm("Decline this appointment request?")) return;
         try {
-            await axios.post(`${import.meta.env.VITE_API_URL}/api/doctor/requests/reject`, { appointment_id: id });
+            await axios.post(`${import.meta.env.VITE_API_URL}/api/doctor/requests/reject`, { appointment_id: id,previous_slot });
             refreshAll();
         } catch (error) {
             alert("Error declining appointment");
@@ -142,8 +142,8 @@ const DoctorAppointments = () => {
                 <div className="flex gap-2 mt-4 pt-4 border-t border-slate-50">
                     {appt.status === 'pending' && (
                         <>
-                            <button onClick={() => handleAccept(appt.appointment_id)} className="flex-1 bg-blue-600 text-white py-2 rounded-xl text-xs font-bold hover:bg-blue-700">Accept</button>
-                            <button onClick={() => handleDecline(appt.appointment_id)} className="flex-1 bg-white border border-slate-200 text-slate-600 py-2 rounded-xl text-xs font-bold hover:bg-slate-50">Decline</button>
+                            <button onClick={() => handleAccept(appt.appointment_id,appt.slot_time)} className="flex-1 bg-blue-600 text-white py-2 rounded-xl text-xs font-bold hover:bg-blue-700">Accept</button>
+                            <button onClick={() => handleDecline(appt.appointment_id,appt.slot_time)} className="flex-1 bg-white border border-slate-200 text-slate-600 py-2 rounded-xl text-xs font-bold hover:bg-slate-50">Decline</button>
                         </>
                     )}
                     {appt.status === 'booked' && (

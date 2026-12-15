@@ -1,166 +1,67 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import LanguageSwitcher from '../components/common/LanguageSwitcher';
-import {
-    Activity, Lock, User,
-    ChevronRight, ShieldAlert, Loader2,
-    Stethoscope, UserCog, Clipboard, Info
-} from 'lucide-react';
+import React,{useState} from 'react'
+import {Link,useNavigate} from 'react-router-dom'
+import {Activity,ArrowRight,Check,User,Stethoscope,ClipboardList,Building2,ShieldCheck,ChevronRight,Clock,CalendarDays} from 'lucide-react'
+import {useAuth} from '../contexts/AuthContext'
+import {useLanguage} from '../contexts/LanguageContext'
+import LanguageSwitcher from '../components/common/LanguageSwitcher'
 
-const Login = () => {
-    const { t } = useLanguage();
-    const [credentials, setCredentials] = useState(() => {
-        const requested = new URLSearchParams(location.search).get('role')
-        const role = ['patient','doctor','nurse','admin','receptionist'].includes(requested) ? requested : 'nurse'
-        return {role,username:role,password:role+'123'}
-    });
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
-    const { login } = useAuth();
-    const navigate = useNavigate();
-
-    const roles = [
-        { id:'receptionist', label:'Reception', icon:User, color:'text-cyan-600', bg:'bg-cyan-50' },
-        { id: 'nurse', label: t('nurse'), icon: Clipboard, color: 'text-blue-600', bg: 'bg-blue-50' },
-        { id: 'doctor', label: t('doctor'), icon: Stethoscope, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-        { id: 'admin', label: t('admin'), icon: UserCog, color: 'text-purple-600', bg: 'bg-purple-50' },
-        { id: 'patient', label: t('patient'), icon: User, color: 'text-indigo-600', bg: 'bg-indigo-50' },
-    ];
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        setError('');
-        try {
-            const result = await login(credentials.username, credentials.password, credentials.role);
-            if (result.success) {
-                if (credentials.role === 'admin') navigate('/admin');
-                else if (credentials.role === 'doctor') navigate('/doctor');
-                else if (credentials.role === 'nurse') navigate('/nurse');
-                else if (credentials.role === 'patient') navigate('/patient/portal');
-                else navigate('/reception');
-            } else {
-                setError(result.message || t('invalid_credentials'));
-            }
-        } catch (err) {
-            setError('Login failed. Please check your connection.');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 relative overflow-hidden font-sans">
-            <div className="absolute top-0 right-0 p-24 opacity-5 rotate-12 scale-150 text-blue-600 font-sans">
-                <Activity size={400} />
-            </div>
-
-            <div className="max-w-xl w-full">
-                <div className="bg-white rounded-[50px] shadow-2xl p-10 md:p-14 border border-slate-100 relative z-10 animate-slide-up">
-                    <div className="flex justify-between items-start mb-10">
-                        <div className="flex flex-col">
-                            <div className="bg-blue-600 p-4 rounded-3xl text-white mb-6 shadow-xl shadow-blue-100 w-fit">
-                                <Activity size={32} strokeWidth={2.5} />
-                            </div>
-                            <h1 className="text-4xl font-black text-slate-900 tracking-tight leading-none">{t('medicare_ai')}</h1>
-                            <p className="text-slate-400 font-black uppercase tracking-[0.2em] text-[10px] mt-4">{t('clinical_ecosystem')}</p>
-                        </div>
-                        <LanguageSwitcher />
-                    </div>
-
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <div className="space-y-4">
-                            <div className="grid grid-cols-2 gap-3">
-                                {roles.map((role) => (
-                                    <button
-                                        key={role.id}
-                                        type="button"
-                                        onClick={() => setCredentials({ username: role.id, password: role.id+'123', role: role.id })}
-                                        className={`flex items-center gap-3 p-4 rounded-2xl border-2 transition-all ${credentials.role === role.id
-                                            ? 'border-blue-600 bg-blue-50/50 shadow-md'
-                                            : 'border-slate-50 hover:border-slate-100'
-                                            }`}
-                                    >
-                                        <div className={`p-2 rounded-xl ${role.bg} ${role.color}`}>
-                                            <role.icon size={18} />
-                                        </div>
-                                        <span className={`font-black text-[11px] uppercase tracking-widest ${credentials.role === role.id ? 'text-blue-700' : 'text-slate-400'}`}>
-                                            {role.label}
-                                        </span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="space-y-4">
-                            <div className="relative group">
-                                <User className="absolute left-5 top-5 text-slate-300 group-focus-within:text-blue-600 transition-colors" size={20} />
-                                <input
-                                    type="text"
-                                    placeholder="Demo username"
-                                    required
-                                    value={credentials.username}
-                                    onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
-                                    className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl p-5 pl-14 font-bold outline-none transition-all placeholder:text-slate-300"
-                                />
-                            </div>
-                            <div className="relative group">
-                                <Lock className="absolute left-5 top-5 text-slate-300 group-focus-within:text-blue-600 transition-colors" size={20} />
-                                <input
-                                    type="password"
-                                    placeholder={t('password')}
-                                    required
-                                    value={credentials.password}
-                                    onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
-                                    className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl p-5 pl-14 font-bold outline-none transition-all placeholder:text-slate-300"
-                                />
-                            </div>
-                        </div>
-
-                        {error && (
-                            <div className="bg-red-50 text-red-600 p-4 rounded-xl flex items-center gap-3 border border-red-100 shadow-sm animate-shake">
-                                <ShieldAlert size={20} />
-                                <p className="text-sm font-bold">{error}</p>
-                            </div>
-                        )}
-
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full bg-slate-900 hover:bg-black text-white p-6 rounded-[25px] font-black text-lg shadow-2xl transition-all active:scale-95 flex items-center justify-center gap-4 group"
-                        >
-                            {loading ? <Loader2 className="animate-spin" size={24} /> : (
-                                <>
-                                    <span>{t('access_portal')}</span>
-                                    <ChevronRight size={20} className="group-hover:translate-x-1 transition-transform" />
-                                </>
-                            )}
-                        </button>
-                    </form>
-
-                    <div className="mt-8 p-5 bg-blue-50/50 rounded-3xl border border-blue-100/50">
-                        <div className="flex items-center gap-2 mb-3">
-                            <Info size={14} className="text-blue-600" />
-                            <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{t('demo_credentials')}</span>
-                        </div>
-                        <p className="text-sm text-slate-700">Choose a role to fill the demo login. For {credentials.role}, use <strong>{credentials.role}</strong> and <strong>{credentials.role}123</strong>. Switch roles in this browser to follow the same visit.</p>
-                    </div>
+const roles=[
+    ['patient',User,'Manage visits and view reports','/patient/portal'],
+    ['nurse',ClipboardList,'Record measurements and review the queue','/nurse'],
+    ['doctor',Stethoscope,'Review requests and manage your schedule','/doctor'],
+    ['receptionist',Building2,'Register a walk-in visit','/reception'],
+    ['admin',ShieldCheck,'Monitor the queue and workspace activity','/admin']
+]
+export const Brand=()=> <Link className="brand" to="/"><span><Activity size={25}/></span>MED<b>+</b></Link>
+export default function Login(){
+    const {login}=useAuth()
+    const {t,language}=useLanguage()
+    const navigate=useNavigate()
+    const requested=new URLSearchParams(location.search).get('role')
+    const [role,setRole]=useState(roles.find(r=>r[0]===requested)?.[0]||'patient')
+    const [doctor,setDoctor]=useState('doctor')
+    const [busy,setBusy]=useState(false)
+    const [error,setError]=useState('')
+    const tamil=language==='ta'
+    async function enter(e){
+        e.preventDefault()
+        if(busy)return
+        setBusy(true);setError('')
+        const account=role==='doctor'?doctor:role
+        try{
+            const result=await login(account,account+'123',role)
+            if(result.success)navigate(roles.find(r=>r[0]===role)[3],{replace:true})
+            else setError(result.message)
+        }catch{setError('Unable to start the demo. Please try again.')}
+        finally{setBusy(false)}
+    }
+    return <div className="entry">
+        <header><Brand/><div className="lineup"><LanguageSwitcher/><Link className="checkin" to="/patient/start">{tamil?'பதிவு செய்க':'Walk-in check-in'} <ArrowRight size={16}/></Link></div></header>
+        <main className="gate">
+            <section className="intro">
+                <span className="eyebrow"><span className="dot"/> {tamil?'மருத்துவமனை மாதிரி':'Hospital workflow demo'}</span>
+                <h1>{tamil?'ஒரே இடத்தில்':'One visit.'}<br/><em>{tamil?'ஐந்து பார்வைகள்.':'Five perspectives.'}</em></h1>
+                <p>{tamil?'ஒரே உலாவியில் வெவ்வேறு பாத்திரங்களைத் தேர்ந்தெடுத்து மாதிரி பதிவுகளைப் பார்க்கலாம்.':'Start as a patient, request a visit, then switch to the doctor’s view to confirm it. Your demo records stay together in this browser.'}</p>
+                <div className="example">
+                    <div className="lineup"><span className="mark"><CalendarDays/></span><div><b>Sample appointment</b><small>Asha Demo · Cardiology</small></div></div>
+                    <div className="steps"><span><Check/>Requested</span><i/><span><Clock/>Review</span><i/><span><Check/>Booked</span></div>
                 </div>
-
-                <div className="mt-8 text-center animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                    <button
-                        onClick={() => navigate('/patient/start')}
-                        className="bg-white border border-slate-200 text-slate-500 font-black hover:text-blue-600 hover:border-blue-200 px-8 py-5 rounded-[25px] transition-all inline-flex items-center gap-3 shadow-sm hover:shadow-lg"
-                    >
-                        {t('self_checkin')} <ChevronRight size={18} />
-                    </button>
-                    <p className="mt-4 text-[9px] font-black text-slate-300 uppercase tracking-[0.3em]">© 2026 MED+</p>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-export default Login;
+            </section>
+            <form onSubmit={enter} className="portal-card picker">
+                <h2>{tamil?'உங்கள் பங்கைத் தேர்வு செய்யுங்கள்':'Choose your role'}</h2>
+                <p>{tamil?'கடவுச்சொல் தேவையில்லை.':'Explore the demo without a password.'}</p>
+                <fieldset disabled={busy}><legend className="sr-only">Demo role</legend>
+                    {roles.map(([id,Icon,desc])=><label key={id} className={role===id?'picked':''}>
+                        <input type="radio" name="role" value={id} checked={role===id} onChange={()=>{setRole(id);setError('')}}/>
+                        <Icon size={21}/><span><b>{id==='receptionist'?(tamil?'வரவேற்பு':'Reception'):t(id)}</b><small>{desc}</small></span><ChevronRight size={17}/>
+                    </label>)}
+                    {role==='doctor'&&<select aria-label="Doctor account" className="control" value={doctor} onChange={e=>setDoctor(e.target.value)}>
+                        {['Priya Sharma','Arjun Mehta','Sanjay Kumar','Kavya Reddy','Anjali Desai'].map((name,i)=><option key={name} value={['doctor','doctor2','doctor3','doctor4','doctor6'][i]}>Dr. {name}</option>)}
+                    </select>}
+                </fieldset>
+                {error&&<p role="alert" className="warning">{error}</p>}
+                <button className="primary" disabled={busy}>{busy?'Opening portal…':t('access_portal')} <ArrowRight size={18}/></button>
+            </form>
+        </main>
+    </div>
+}

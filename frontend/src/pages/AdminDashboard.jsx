@@ -23,7 +23,7 @@ const AdminDashboard = () => {
     const [failed,setFailed]=useState(false);
     const [patients,setPatients]=useState([]);
     const patientTraffic=Array.from({length:6},(_,i)=>{
-        const rows=patients.filter(p=>Math.floor(((new Date(p.created_at).getUTCHours()+5.5)%24)/4)===i);
+        const rows=patients.filter(p=>Math.floor(new Date(Date.parse(p.created_at)+19800000).getUTCHours()/4)===i);
         return {name:String(i*4).padStart(2,'0')+':00',total:rows.length,red:rows.filter(p=>p.triage_category==='red').length};
     });
     useEffect(() => {
@@ -55,10 +55,8 @@ const AdminDashboard = () => {
                         <p className="text-slate-500 font-medium">{t('realtime_analytics')}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                        <button className="bg-white px-5 py-3 rounded-xl border border-slate-100 font-bold text-slate-600 flex items-center gap-2 hover:bg-slate-50 transition-all">
-                            <Calendar size={18} /> {t('daily_overview')}
-                        </button>
-                        <PrimaryButton icon={Plus}>{t('add_staff')}</PrimaryButton>
+                        <a className="secondary" href="/activity">Activity log</a>
+                        <a className="primary" href="/reception">Register visit</a>
                     </div>
                 </div>
 
@@ -74,11 +72,8 @@ const AdminDashboard = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <div className="lg:col-span-8 bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm">
                         <div className="flex justify-between items-center mb-8">
-                            <h3 className="text-xl font-black text-slate-900">{t('patient_traffic_24h')}</h3>
-                            <select className="bg-slate-50 border-none rounded-xl text-xs font-black uppercase py-2 px-4 outline-none">
-                                <option>{t('today')}</option>
-                                <option>{t('yesterday')}</option>
-                            </select>
+                            <h3 className="text-xl font-black text-slate-900">Check-in times</h3>
+                            <small>IST · Active visits</small>
                         </div>
                         <div className="h-[350px]">
                             <ResponsiveContainer width="100%" height="100%">
@@ -118,8 +113,7 @@ const AdminDashboard = () => {
                     <div className="flex justify-between items-center">
                         <h3 className="text-2xl font-black text-slate-900 tracking-tight">{t('live_patient_registry')}</h3>
                         <div className="flex gap-2">
-                            <button className="p-3 bg-white border border-slate-100 rounded-xl text-slate-500 hover:text-blue-600 transition-all"><Search size={18} /></button>
-                            <button className="p-3 bg-white border border-slate-100 rounded-xl text-slate-500 hover:text-blue-600 transition-all"><Download size={18} /></button>
+                            <a className="linkish" href="/admin/patients">Search visits →</a>
                         </div>
                     </div>
 
